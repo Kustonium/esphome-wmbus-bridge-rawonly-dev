@@ -303,7 +303,18 @@ static void handle_hello(const uint8_t *src, int rssi, const uint8_t *data, uint
       }
     }
   }
+#ifdef WMBUS_BRIDGE_ANSWER_ONLY_ACCEPTED
+  // Opt-in for more than one bridge in range of the same node. A node links to
+  // the first bridge that answers its HELLO, accepted or not, and stays with it
+  // while it keeps answering - so a second bridge that answers "not accepted"
+  // could hold the node without taking a single frame, and a fresh one would
+  // take the node over on its own. Here a bridge answers only its accepted
+  // node and never accepts by itself: pair with "accept strongest" (the node is
+  // still listed among the candidates, touch() above recorded it).
+  if (!is_accepted(src)) return;
+#else
   if (*g.accepted == 0) accept(src);
+#endif
   send_ack(src);
   if (is_accepted(src)) {
     ensure_set_subscription(b);
@@ -564,7 +575,11 @@ inline void on_packet(const esphome::espnow::ESPNowRecvInfo &info, const uint8_t
 inline void forget() {
   *g.accepted = 0;
   g.last_seq = -1;
+#ifdef WMBUS_BRIDGE_ANSWER_ONLY_ACCEPTED
+  ESP_LOGI(TAG, RPT_TR("accepted node forgotten - accept one with \"accept strongest\"", "zapomniana przyjeta plytka - przyjmij przyciskiem \"przyjmij najsilniejsza\""));
+#else
   ESP_LOGI(TAG, RPT_TR("accepted node forgotten - the next one to say HELLO will be accepted", "zapomniana przyjeta plytka - nastepna zglaszajaca sie zostanie przyjeta"));
+#endif
 }
 
 inline void accept_strongest() {
