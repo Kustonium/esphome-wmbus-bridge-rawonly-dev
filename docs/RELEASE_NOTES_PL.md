@@ -2,6 +2,12 @@
 
 [English version](RELEASE_NOTES.md)
 
+## Przykład mostu ESP-NOW: opcjonalny pierścień diagnostyczny publikowany z interval:
+
+- **`stall_ring.h` w [examples/repeater-espnow](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/tree/main/examples/repeater-espnow):** opcjonalny blok w `bridge_esp32c3.yaml` publikował pierścień z `mqtt: on_connect`, a na moście testowym ta publikacja nigdy nie docierała do brokera. Teraz idzie z `interval:` co 1 s, raz, 10 s po każdym połączeniu z MQTT; trzy oznaczone miejsca zamiast czterech. Nowy blok i wgranie są potrzebne tylko w mostach, które włączyły pierścień.
+
+---
+
 ## SX1262, SX1276, CC1101: bez dostępu do SPI z pętli głównej po starcie
 
 - **Restart ok. 10 s po starcie, głównie przy dużym ruchu (SX1262, SX1276, CC1101).** Raport rejestrów przy starcie był czytany po SPI z pętli głównej ok. 10 s po uruchomieniu, a zadanie odbioru mogło w tym czasie czytać ramkę z tego samego urządzenia. Dwa zadania na jednym urządzeniu SPI kończyły się `assert failed: spi_device_release_bus` i restartem. Teraz rejestry są czytane na końcu `setup()` sterownika, zanim wystartuje zadanie odbioru, a później tylko drukowane. Linie w logu są te same. LR1121 już tak działał. Zgłosił i przeanalizował **[@andy80000](https://github.com/andy80000)** ([zgłoszenie #48](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/issues/48)).

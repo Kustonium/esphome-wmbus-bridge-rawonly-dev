@@ -2,6 +2,12 @@
 
 [Polska wersja](RELEASE_NOTES_PL.md)
 
+## ESP-NOW bridge example: the optional diagnostics ring is published from interval:
+
+- **`stall_ring.h` in [examples/repeater-espnow](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/tree/main/examples/repeater-espnow):** the optional block in `bridge_esp32c3.yaml` published the ring from `mqtt: on_connect`, and on the test bridge that publish never reached the broker. It now runs from the 1 s `interval:` once, 10 s after each MQTT connect; three marked places instead of four. Only bridges that enabled the ring need the new block and a flash.
+
+---
+
 ## SX1262, SX1276, CC1101: no SPI access from the main loop after boot
 
 - **Restart ~10 s after boot, mostly under heavy traffic (SX1262, SX1276, CC1101).** The boot register report was read over SPI from the main loop about 10 s after start, while the receive task could be reading a frame from the same device. Two tasks on one SPI device ended in `assert failed: spi_device_release_bus` and a restart. The registers are now read at the end of the driver's `setup()`, before the receive task starts, and only printed later. The log lines are the same. LR1121 already worked this way. Reported and analysed by **[@andy80000](https://github.com/andy80000)** ([issue #48](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/issues/48)).
