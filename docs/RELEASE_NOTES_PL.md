@@ -2,6 +2,12 @@
 
 [English version](RELEASE_NOTES.md)
 
+## Przykład mostu ESP-NOW: Wi-Fi nie staje już pod ruchem
+
+- **Most w [https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/tree/main/examples/repeater-espnow](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/tree/main/examples/repeater-espnow): nowy `espnow_tx_lock.cpp` i flaga kompilacji w `bridge_esp32c3.yaml`.** Pod ruchem przedłużacza ruch danych Wi-Fi mostu mógł stanąć (brak pingu, brak MQTT), choć odbiór ESP-NOW działał dalej; wracał dopiero po restarcie ok. 5 minut później, a w tym czasie ramki trzymał bufor płytki (stanowisko: C3 ok. 11 razy na dobę, S3 3 razy w 2 godziny). Przyczyna pasuje do otwartego zgłoszenia ESP-IDF ([esp-idf#19405](https://github.com/espressif/esp-idf/issues/19405)): wysłanie ESP-NOW może się zderzyć z kolejką TX sterownika Wi-Fi. Obejście z tego zgłoszenia trzyma blokadę sterownika Wi-Fi przy każdym wysłaniu ESP-NOW. Stanowisko: S3 49 h i C3 25 h przy tym samym ruchu, bez zawieszenia. Flaga używa nowego `esphome: build_flags:` (`platformio_options: build_flags` znika w ESPHome 2026.12.0). **Wgraj tylko most**: skopiuj `espnow_tx_lock.cpp` obok jego YAML i dopisz linie `build_flags:` i `includes:`; płytka bez zmian.
+
+---
+
 ## Przykład mostu ESP-NOW: opcjonalny pierścień diagnostyczny publikowany z interval:
 
 - **`stall_ring.h` w [examples/repeater-espnow](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/tree/main/examples/repeater-espnow):** opcjonalny blok w `bridge_esp32c3.yaml` publikował pierścień z `mqtt: on_connect`, a na moście testowym ta publikacja nigdy nie docierała do brokera. Teraz idzie z `interval:` co 1 s, raz, 10 s po każdym połączeniu z MQTT; trzy oznaczone miejsca zamiast czterech. Nowy blok i wgranie są potrzebne tylko w mostach, które włączyły pierścień.

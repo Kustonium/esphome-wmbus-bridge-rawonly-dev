@@ -2,6 +2,12 @@
 
 [Polska wersja](RELEASE_NOTES_PL.md)
 
+## ESP-NOW bridge example: Wi-Fi no longer stalls under traffic
+
+- **Bridge in [https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/tree/main/examples/repeater-espnow](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/tree/main/examples/repeater-espnow): new `espnow_tx_lock.cpp` and a build flag in `bridge_esp32c3.yaml`.** Under repeater traffic the bridge's Wi-Fi data path could stop (no ping, no MQTT) while ESP-NOW reception went on; it came back only after a restart about 5 minutes later, and the node's buffer held the frames meanwhile (bench: C3 about 11 times a day, S3 3 times in 2 hours). The cause matches an open ESP-IDF issue ([esp-idf#19405](https://github.com/espressif/esp-idf/issues/19405)): an ESP-NOW send can race the Wi-Fi driver's TX queue. The workaround from that issue holds the Wi-Fi driver's lock around each ESP-NOW send. Bench: S3 49 h and C3 25 h under the same traffic, no stall. The flag uses the new `esphome: build_flags:` (`platformio_options: build_flags` goes away in ESPHome 2026.12.0). **Flash only the bridge**: copy `espnow_tx_lock.cpp` next to its YAML and add the `build_flags:` and `includes:` lines; the node is unchanged.
+
+---
+
 ## ESP-NOW bridge example: the optional diagnostics ring is published from interval:
 
 - **`stall_ring.h` in [examples/repeater-espnow](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/tree/main/examples/repeater-espnow):** the optional block in `bridge_esp32c3.yaml` published the ring from `mqtt: on_connect`, and on the test bridge that publish never reached the broker. It now runs from the 1 s `interval:` once, 10 s after each MQTT connect; three marked places instead of four. Only bridges that enabled the ring need the new block and a flash.
