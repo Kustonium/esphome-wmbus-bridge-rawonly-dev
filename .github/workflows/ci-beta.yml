@@ -76,6 +76,7 @@ jobs:
           flat="ci-build/$(basename "$CONFIG")"
           cp "$CONFIG" "$flat"
           cp "$(dirname "$CONFIG")"/*.h ci-build/ 2>/dev/null || true
+          cp "$(dirname "$CONFIG")"/*.cpp ci-build/ 2>/dev/null || true
           cp "$(dirname "$CONFIG")"/*_common.yaml ci-build/ 2>/dev/null || true
           cat > ci-build/secrets.yaml <<'EOF'
           wifi_ssid: "ci-build"
