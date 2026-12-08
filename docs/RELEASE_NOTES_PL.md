@@ -2,6 +2,13 @@
 
 [English version](RELEASE_NOTES.md)
 
+## Przykład LilyGO T3 V3.0 TCXO: pin CS radia
+
+- **[Przykład T3 V3.0 TCXO](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/tree/main/examples/SX1276/LilygoT3V3TCXO)** miał `cs_pin: GPIO7`, czyli pin wewnętrznej pamięci flash płytki; ESPHome odrzucał tę konfigurację. Teraz jest `GPIO18`, tak jak na schemacie T3 V3.0 i we własnym kodzie LilyGO (tabela na wiki LilyGO nadal podaje 7). Pozostałe piny sprawdzone ze schematem, bez zmian.
+- CI kompiluje teraz ten przykład, więc zepsuta konfiguracja płytki nie przejdzie już niezauważona.
+
+---
+
 ## Manifest dla generatorów YAML
 
 - **Nowy plik [`examples/manifest.json`](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/examples/manifest.json):** każda opcja `wmbus_radio` z wartością domyślną, dozwolonymi wartościami i zakresem oraz gotowe zestawy płytek z `*_clean.yaml`. Generuje go ze schematu komponentu [`tests/ci/export_manifest.py`](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/tests/ci/export_manifest.py), a CI zgłasza błąd, gdy plik jest nieaktualny.
