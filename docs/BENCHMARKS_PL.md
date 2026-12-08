@@ -1,4 +1,4 @@
-# BENCHMARKS_PL.md
+# Pomiary: płytki porównane na prawdziwych licznikach
 
 [English version](BENCHMARKS.md)
 

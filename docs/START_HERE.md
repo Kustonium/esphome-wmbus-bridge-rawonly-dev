@@ -1,4 +1,4 @@
-# START_HERE.md
+# Start here: how to read this repository
 
 [Polska wersja](START_HERE_PL.md)
 

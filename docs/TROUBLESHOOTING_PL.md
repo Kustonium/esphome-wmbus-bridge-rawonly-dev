@@ -1,4 +1,4 @@
-# TROUBLESHOOTING_PL.md
+# Rozwiązywanie problemów po objawach
 
 [English version](TROUBLESHOOTING.md)
 

@@ -2,6 +2,18 @@
 
 [Polska wersja](RELEASE_NOTES_PL.md)
 
+## Docs: shorter, with a path for people who just want it working
+
+- **[Documentation index](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/README.md)** now has two paths: "I want it to work" (quick start, troubleshooting, choosing a chip) and "I want to understand and tune it" (everything else). The quick start was not in the index before.
+- **Removed:** `README_FULL` (older README text; everything in it is in the configuration reference, diagnostics and the root README) and `README_DIAGNOSTICS_SNIPPET` (a fragment repeating the diagnostics page). Also removed: a link to a `MIGRATION` page that never existed.
+- **Moved to [`docs/dev/`](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/dev/README.md):** the CC1101 RX bench and LR1121 runtime diagnostics notes. They describe bench tests, not normal use.
+- **[Configuration reference](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/CONFIG_REFERENCE_MINIMAL.md):** the four CC1101 options that were only described in the bench notes (`cc1101_carrier_sense`, `cc1101_sync_15_16`, `cc1101_rx_state_wait`, `cc1101_idle_rx_refresh`) are now in the table.
+- Four documents had their file name as the title; they now have a real one.
+
+No code change.
+
+---
+
 ## Docs: every diagnostic hint code explained
 
 - **[DIAGNOSTIC.md](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/DIAGNOSTIC.md#hint_code-what-the-board-thinks-is-wrong): a table of all 21 `hint_code` values** the board can put in `summary` and in the `DIAG hint:` log line, in the order the firmware checks them: the condition and thresholds taken from the code, what it usually means, what to do, and on which chip and mode it can appear. Until now only `NO_DATA`, `RX_NO_MATCH`, `SIGNAL_TOO_STRONG` and `RX_READ_FAILURES` were described.
@@ -142,7 +154,7 @@ No code change.
 
 - New `cc1101_rx_state_wait` and `cc1101_idle_rx_refresh` switches, both false by default. Test MARCSTATE-confirmed restart separately from guarded 50 ms idle refresh; neither changes `cc1101_sync_15_16`.
 - Effective settings and cumulative refresh/timeout counters appear in configuration/status reports. Host tests cover state transitions, timeouts and packet-arrival guards; RF results remain to be measured.
-- See [CC1101 RX bench](CC1101_RX_BENCH.md) for A-B-A phases and limitations.
+- See [CC1101 RX bench](dev/CC1101_RX_BENCH.md) for A-B-A phases and limitations.
 
 ## Listen mode switchable from the Home Assistant add-on, without compiling
 
