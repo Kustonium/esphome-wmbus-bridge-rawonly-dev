@@ -48,6 +48,14 @@ jobs:
       - name: Documented defaults match the schema
         run: python tests/ci/check_example_defaults.py
 
+      # examples/manifest.json is what the Home Assistant add-on builds board
+      # YAML from (options, defaults, allowed values, board presets). It is
+      # generated from the schema and the *_clean.yaml examples; this fails when
+      # one of them changed and the file was not regenerated, so the add-on can
+      # never offer an option set that differs from the tagged component.
+      - name: YAML-generator manifest is up to date
+        run: python tests/ci/export_manifest.py --check
+
       - name: Build host parser tests
         run: |
           mkdir -p build
