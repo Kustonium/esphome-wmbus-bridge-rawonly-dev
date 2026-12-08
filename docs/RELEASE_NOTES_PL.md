@@ -5,7 +5,7 @@
 ## Diagnostyka: sugestie podają właściwy układ
 
 - **CC1101 i LR1121:** każde zdarzenie `suggestion` (`wmbus/<topic_name>/diag/suggestion`) miało na tych płytkach `"chip":"SX1262"`, bo etykieta brzmiała „SX1276”, a w każdym innym przypadku „SX1262”. Teraz pochodzi ze sterownika: `CC1101`, `LR1121`, `SX1262` albo `SX1276`.
-- **`SX1262_SYMBOL_ERRORS` tylko na SX1262.** Rada, żeby obniżyć `cpu_frequency` do 160 MHz, mogła trafiać także do płytek CC1101 i LR1121 w T1; rada i jej tekst dotyczą SX1262.
+- **Tekst `SX1262_SYMBOL_ERRORS` nie wymienia już SX1262.** Rada `cpu_frequency: 160MHz` trafia też do płytek CC1101 i LR1121, a 160 MHz jest ustawione we wszystkich przykładach. Nazwa kodu się nie zmienia.
 
 ---
 

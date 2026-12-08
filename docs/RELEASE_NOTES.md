@@ -5,7 +5,7 @@
 ## Diagnostics: suggestions name the right chip
 
 - **CC1101 and LR1121:** every `suggestion` event (`wmbus/<topic_name>/diag/suggestion`) carried `"chip":"SX1262"` on these boards, because the label was "SX1276" or else "SX1262". It now comes from the driver: `CC1101`, `LR1121`, `SX1262` or `SX1276`.
-- **`SX1262_SYMBOL_ERRORS` only on the SX1262.** The advice to lower `cpu_frequency` to 160 MHz could also reach CC1101 and LR1121 boards in T1; the advice and its text are about the SX1262.
+- **`SX1262_SYMBOL_ERRORS` text no longer names the SX1262.** The advice to use `cpu_frequency: 160MHz` also reaches CC1101 and LR1121 boards, and 160 MHz is the setting in every example. The code name stays the same.
 
 ---
 

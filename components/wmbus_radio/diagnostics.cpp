@@ -271,7 +271,6 @@ void Radio::maybe_publish_suggestion_(uint32_t now_ms) {
   // suggestion (seen in a CC1101 user's export, 2026-11-28).
   const char *chip = (this->radio != nullptr) ? this->radio->get_name() : "unknown";
   const bool is_sx1276 = (strcmp(chip, "SX1276") == 0);
-  const bool is_sx1262 = (strcmp(chip, "SX1262") == 0);
 
   const uint32_t fsl = this->current_false_start_like_();
   const uint32_t total = this->diag_total_;
@@ -383,14 +382,14 @@ void Radio::maybe_publish_suggestion_(uint32_t now_ms) {
     }
   }
 
-  // SX1262: symbol errors — suggest checking cpu_frequency.
+  // Symbol errors — suggest checking cpu_frequency.
   // Requires: >= 10% invalid symbols (not just noise), >= 500 symbols counted (statistical
   // significance), drop_pct >= 5 (symbol errors must cause actual losses to be actionable),
   // total >= 20 (enough packets to distinguish real pattern from boot transient).
   // No YAML state to check — cpu_frequency is an ESPHome board setting, not a wmbus option.
-  // SX1262 only: the cpu_frequency advice and its text are about the SX1262. Checked as
-  // !is_sx1276 before, which sent it to CC1101 and LR1121 boards as well.
-  if (is_sx1262
+  // Not SX1276-specific advice: 160MHz is the setting in every example, all chips.
+  // The code name stays SX1262_SYMBOL_ERRORS so existing consumers keep matching.
+  if (!is_sx1276
       && t1_sym_inv_pct >= 10
       && this->diag_t1_symbols_total_ >= 500
       && drop_pct >= 5
@@ -399,8 +398,8 @@ void Radio::maybe_publish_suggestion_(uint32_t now_ms) {
         chip, "SX1262_SYMBOL_ERRORS",
         "cpu_frequency", "160MHz",
         "cpu_frequency: 160MHz",
-        "SX1262 shows T1 symbol errors (>=10%) with real packet losses. Check cpu_frequency — 240MHz can cause EMI affecting reception. Use 160MHz.",
-        "SX1262 pokazuje błędy symboli T1 (>=10%) z realnymi stratami. Sprawdź cpu_frequency — 240MHz może powodować EMI wpływające na odbiór. Użyj 160MHz.");
+        "T1 symbol errors (>=10%) with real packet losses. Check cpu_frequency — 240MHz can cause EMI affecting reception. Use 160MHz.",
+        "Błędy symboli T1 (>=10%) z realnymi stratami. Sprawdź cpu_frequency — 240MHz może powodować EMI wpływające na odbiór. Użyj 160MHz.");
   }
 
   // Quiet ether on SX1276 with adaptive — suggest considering normal mode.
