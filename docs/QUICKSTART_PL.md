@@ -19,19 +19,21 @@ klucza to kliknięcie, bez ponownego wgrywania firmware.
 - numery liczników albo przynajmniej ich odczyty z wyświetlacza,
 - klucze AES od dostawcy, jeśli liczniki szyfrują.
 
-| Płytka | Przykład YAML |
-|---|---|
-| **XIAO ESP32-S3 + Wio-SX1262** (polecana na start) | [`examples/SX1262/XIAO ESP32 S3/xiao_esp32_s3_clean.yaml`](../examples/SX1262/XIAO%20ESP32%20S3/xiao_esp32_s3_clean.yaml) |
-| Heltec WiFi LoRa 32 V4 | [`examples/SX1262/Heltec V4/`](../examples/SX1262/Heltec%20V4/) |
-| Heltec WiFi LoRa 32 V4-R8 | [`examples/SX1262/Heltec V4-R8/`](../examples/SX1262/Heltec%20V4-R8/) |
-| Heltec WiFi LoRa 32 V3 | [`examples/SX1262/Heltec V3/`](../examples/SX1262/Heltec%20V3/) |
-| Heltec V2 / LilyGO T3 (SX1276) | [`examples/SX1276/`](../examples/SX1276/) |
-| ESP32 + moduł CC1101 (eksperymentalnie, patrz niżej) | [`examples/CC1101/CC1101_clean.yaml`](../examples/CC1101/CC1101_clean.yaml) |
+| Płytka | Układ | Przykład YAML (wklej plik `*_clean.yaml`) |
+|---|---|---|
+| **XIAO ESP32-S3 + Wio-SX1262** (polecana na start) | SX1262 | [`examples/SX1262/XIAO ESP32 S3/xiao_esp32_s3_clean.yaml`](../examples/SX1262/XIAO%20ESP32%20S3/xiao_esp32_s3_clean.yaml) |
+| Heltec WiFi LoRa 32 V4 | SX1262 | [`examples/SX1262/Heltec V4/SX1262_Heltec_V4_clean.yaml`](../examples/SX1262/Heltec%20V4/SX1262_Heltec_V4_clean.yaml) |
+| Heltec WiFi LoRa 32 V4-R8 | SX1262 | [`examples/SX1262/Heltec V4-R8/SX1262_Heltec_V4R8_clean.yaml`](../examples/SX1262/Heltec%20V4-R8/SX1262_Heltec_V4R8_clean.yaml) |
+| Heltec WiFi LoRa 32 V3 | SX1262 | [`examples/SX1262/Heltec V3/SX1262_Heltec_V3_clean.yaml`](../examples/SX1262/Heltec%20V3/SX1262_Heltec_V3_clean.yaml) |
+| Heltec V2 / LilyGO T3 | SX1276 | [`examples/SX1276/`](../examples/SX1276/) (folder płytki → `*_clean.yaml`) |
+| ESP32 + moduł CC1101 (eksperymentalnie, patrz niżej) | CC1101 | [`examples/CC1101/CC1101_clean.yaml`](../examples/CC1101/CC1101_clean.yaml) |
 
 Piny, przełączniki RF i zasilanie modułu są w przykładach już ustawione. Nie przepisuj ich z innej
 płytki — Heltec V4 to nie V3.
 
 ### CC1101: tani, działa, eksperymentalny
+
+Nie masz CC1101? Pomiń tę sekcję i przejdź do [kroku 1](#1-broker-mqtt).
 
 Moduł CC1101 na dowolnym ESP32 działa z tym projektem, a reszta tego przewodnika jest dla niego
 taka sama. Przed zakupem albo podłączeniem trzeba wiedzieć trzy rzeczy:
@@ -69,7 +71,7 @@ CC1101 już masz, używaj go.
 
 ## 1. Broker MQTT
 
-Jeśli masz już MQTT w Home Assistant — pomiń.
+Jeśli masz już MQTT w Home Assistant — pomiń. Sprawdzisz to w **Ustawienia → Urządzenia i usługi**: jest tam integracja **MQTT**.
 
 1. **Ustawienia → Dodatki → Sklep z dodatkami → Mosquitto broker** → Zainstaluj → Uruchom.
 2. **Ustawienia → Urządzenia i usługi** → integracja **MQTT** pojawi się sama → Skonfiguruj.
@@ -87,7 +89,7 @@ Dodatek sam znajdzie brokera Mosquitto.
 ## 3. Płytka
 
 1. W ESPHome: **+ New device** → wklej przykład `*_clean.yaml` dla swojej płytki.
-2. W **Secrets** (prawy górny róg ESPHome) uzupełnij:
+2. W **Secrets** (prawy górny róg ESPHome) dopisz te wiersze; jeśli któryś już jest, zostaw go:
 
    ```yaml
    wifi_ssid: "twoja_siec"
@@ -97,17 +99,24 @@ Dodatek sam znajdzie brokera Mosquitto.
    mqtt_password: "haslo_mqtt"
    ```
 
-3. **Install** — pierwszy raz przez USB, potem już bezprzewodowo.
-4. W logu płytki powinny pojawiać się linie `Have data ... id:XXXXXXXX`. To odebrane liczniki —
-   twoje i sąsiadów.
+3. **Install** — pierwszy raz przez USB: płytkę podłączasz do komputera, na którym masz otwarty
+   Home Assistant w Chrome albo Edge. Potem już bezprzewodowo.
+4. Log płytki otworzysz w ESPHome przyciskiem **LOGS** przy płytce. Powinny pojawiać się linie
+   `Have data ... id:XXXXXXXX`. To odebrane liczniki: twoje i sąsiadów, jeśli ich liczniki są
+   w zasięgu. Ile czekać, zależy od otoczenia. W bloku zwykle pojawiają się w ciągu minuty, bo
+   słychać wiele liczników naraz. W domu jednorodzinnym w zasięgu może być tylko Twój licznik,
+   a niektóre nadają rzadko albo milkną w nocy, więc pierwsza linia może przyjść dopiero po
+   kilkudziesięciu minutach, a nawet kilku godzinach.
 
 ## 4. Dodanie liczników
 
 1. W dodatku: **OPEN WEB UI** → widok **Odbierane / Szukaj**.
 2. Zobaczysz słyszane liczniki z sugerowanym driverem i — dla nieszyfrowanych — bieżącą wartością.
 3. W bloku słychać dziesiątki cudzych liczników. Wpisz w **Filtruj po wartości** stan z wyświetlacza
-   swojego licznika — zostaną tylko pasujące.
-4. **Dodaj licznik** → potwierdź driver → wpisz klucz AES, jeśli licznik szyfruje.
+   swojego licznika, na przykład `123.45` — sam odczyt, nie numer licznika. Zostaną tylko pasujące.
+4. **Dodaj licznik** → potwierdź driver → wpisz klucz AES, jeśli licznik szyfruje. Licznik szyfruje,
+   jeśli widać go na liście, ale bez wartości. Klucz daje ten, kto licznik zamontował albo rozlicza:
+   spółdzielnia, administrator, wodociągi, dostawca ciepła.
 5. Powtórz dla każdego licznika.
 
 Encje pojawią się w Home Assistant same (MQTT Discovery), ze wszystkimi polami, jakie podaje driver.
@@ -118,7 +127,7 @@ Encje pojawią się w Home Assistant same (MQTT Discovery), ze wszystkimi polami
 |---|---|
 | W logu płytki brak `Have data` | właściwy przykład dla płytki, antena podłączona, płytka nie leży przy routerze |
 | Płytka odbiera, a dodatek nic nie widzi | dane MQTT w Secrets, czy broker działa, czy płytka jest połączona z MQTT |
-| Licznik C1 (np. część Techem) nie pojawia się | w YAML płytki zmień `listen_mode: t1` na `listen_mode: both` |
+| Licznik C1 (np. część Techem) nie pojawia się | w YAML płytki zmień `listen_mode: t1` na `listen_mode: both` i zrób ponownie **Install** |
 | Licznik widać, ale bez wartości | licznik szyfruje — potrzebny klucz AES od dostawcy |
 | Długi telegram (licznik prądu 3-fazowy) nie przechodzi | `long_gfsk_packets: true` na SX1262 — tylko wtedy, kosztuje czułość |
 

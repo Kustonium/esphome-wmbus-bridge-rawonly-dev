@@ -19,19 +19,21 @@ changing a key is a click, with no firmware reflash.
 - your meter numbers, or at least their readings from the display,
 - AES keys from your utility, if your meters encrypt.
 
-| Board | Example YAML |
-|---|---|
-| **XIAO ESP32-S3 + Wio-SX1262** (recommended to start) | [`examples/SX1262/XIAO ESP32 S3/xiao_esp32_s3_clean.yaml`](../examples/SX1262/XIAO%20ESP32%20S3/xiao_esp32_s3_clean.yaml) |
-| Heltec WiFi LoRa 32 V4 | [`examples/SX1262/Heltec V4/`](../examples/SX1262/Heltec%20V4/) |
-| Heltec WiFi LoRa 32 V4-R8 | [`examples/SX1262/Heltec V4-R8/`](../examples/SX1262/Heltec%20V4-R8/) |
-| Heltec WiFi LoRa 32 V3 | [`examples/SX1262/Heltec V3/`](../examples/SX1262/Heltec%20V3/) |
-| Heltec V2 / LilyGO T3 (SX1276) | [`examples/SX1276/`](../examples/SX1276/) |
-| ESP32 + CC1101 module (experimental, see below) | [`examples/CC1101/CC1101_clean.yaml`](../examples/CC1101/CC1101_clean.yaml) |
+| Board | Chip | Example YAML (paste the `*_clean.yaml` file) |
+|---|---|---|
+| **XIAO ESP32-S3 + Wio-SX1262** (recommended to start) | SX1262 | [`examples/SX1262/XIAO ESP32 S3/xiao_esp32_s3_clean.yaml`](../examples/SX1262/XIAO%20ESP32%20S3/xiao_esp32_s3_clean.yaml) |
+| Heltec WiFi LoRa 32 V4 | SX1262 | [`examples/SX1262/Heltec V4/SX1262_Heltec_V4_clean.yaml`](../examples/SX1262/Heltec%20V4/SX1262_Heltec_V4_clean.yaml) |
+| Heltec WiFi LoRa 32 V4-R8 | SX1262 | [`examples/SX1262/Heltec V4-R8/SX1262_Heltec_V4R8_clean.yaml`](../examples/SX1262/Heltec%20V4-R8/SX1262_Heltec_V4R8_clean.yaml) |
+| Heltec WiFi LoRa 32 V3 | SX1262 | [`examples/SX1262/Heltec V3/SX1262_Heltec_V3_clean.yaml`](../examples/SX1262/Heltec%20V3/SX1262_Heltec_V3_clean.yaml) |
+| Heltec V2 / LilyGO T3 | SX1276 | [`examples/SX1276/`](../examples/SX1276/) (board folder → `*_clean.yaml`) |
+| ESP32 + CC1101 module (experimental, see below) | CC1101 | [`examples/CC1101/CC1101_clean.yaml`](../examples/CC1101/CC1101_clean.yaml) |
 
 Pins, RF switches and module power are already set in the examples. Do not copy them from another
 board — a Heltec V4 is not a V3.
 
 ### CC1101: cheap, works, experimental
+
+No CC1101? Skip this section and go to [step 1](#1-mqtt-broker).
 
 A CC1101 module on any ESP32 works with this project, and the rest of this guide is the same for it.
 Know three things before you buy or wire one:
@@ -69,7 +71,7 @@ use it.
 
 ## 1. MQTT broker
 
-Skip this if Home Assistant already has MQTT.
+Skip this if Home Assistant already has MQTT. To check: **Settings → Devices & services** lists an **MQTT** integration.
 
 1. **Settings → Add-ons → Add-on store → Mosquitto broker** → Install → Start.
 2. **Settings → Devices & services** → the **MQTT** integration is discovered → Configure.
@@ -87,7 +89,7 @@ The add-on finds the Mosquitto broker by itself.
 ## 3. The board
 
 1. In ESPHome: **+ New device** → paste the `*_clean.yaml` example for your board.
-2. In **Secrets** (top right in ESPHome) fill in:
+2. In **Secrets** (top right in ESPHome) add these lines; keep any that are already there:
 
    ```yaml
    wifi_ssid: "your_network"
@@ -97,9 +99,14 @@ The add-on finds the Mosquitto broker by itself.
    mqtt_password: "mqtt_password"
    ```
 
-3. **Install** — over USB the first time, wirelessly afterwards.
-4. The board log should show `Have data ... id:XXXXXXXX` lines. Those are received meters — yours
-   and your neighbours'.
+3. **Install** — over USB the first time: plug the board into the computer where Home Assistant is
+   open in Chrome or Edge. Wirelessly afterwards.
+4. Open the board log with the **LOGS** button next to the board in ESPHome. It should show
+   `Have data ... id:XXXXXXXX` lines. Those are received meters: yours, and your neighbours' if
+   their meters are in range. How long to wait depends on where you live. In a block of flats they
+   usually appear within a minute, because many meters are in range. In a detached house your own
+   meter may be the only one in range, and some meters send rarely or go quiet at night, so the
+   first line can take tens of minutes or even a few hours.
 
 ## 4. Add your meters
 
@@ -107,8 +114,10 @@ The add-on finds the Mosquitto broker by itself.
 2. You will see the meters in range with a suggested driver and — for unencrypted ones — the
    current value.
 3. In a block of flats you will hear dozens of other meters. Type your meter's display reading into
-   **Filter by value** — only matching ones stay.
-4. **Add meter** → confirm the driver → enter the AES key if the meter encrypts.
+   **Filter by value**, for example `123.45` — the reading, not the meter number. Only matching ones stay.
+4. **Add meter** → confirm the driver → enter the AES key if the meter encrypts. A meter encrypts if
+   it shows up in the list without a value. The key comes from whoever installed or bills the meter:
+   the housing cooperative, the building manager, the water or heat utility.
 5. Repeat for each meter.
 
 Entities appear in Home Assistant by themselves (MQTT Discovery), with every field the driver
@@ -120,7 +129,7 @@ provides.
 |---|---|
 | No `Have data` in the board log | the right example for your board, antenna attached, board not next to the router |
 | Board receives, add-on sees nothing | MQTT details in Secrets, broker running, board connected to MQTT |
-| A C1 meter (e.g. some Techem) never shows up | in the board YAML change `listen_mode: t1` to `listen_mode: both` |
+| A C1 meter (e.g. some Techem) never shows up | in the board YAML change `listen_mode: t1` to `listen_mode: both` and **Install** again |
 | Meter visible but no value | the meter encrypts — you need the AES key from your utility |
 | A long telegram (three-phase electricity meter) never decodes | `long_gfsk_packets: true` on SX1262 — only then, it costs sensitivity |
 
