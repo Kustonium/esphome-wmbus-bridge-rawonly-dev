@@ -2,6 +2,13 @@
 
 [English version](RELEASE_NOTES.md)
 
+## Diagnostyka: sugestie podają właściwy układ
+
+- **CC1101 i LR1121:** każde zdarzenie `suggestion` (`wmbus/<topic_name>/diag/suggestion`) miało na tych płytkach `"chip":"SX1262"`, bo etykieta brzmiała „SX1276”, a w każdym innym przypadku „SX1262”. Teraz pochodzi ze sterownika: `CC1101`, `LR1121`, `SX1262` albo `SX1276`.
+- **Tekst `SX1262_SYMBOL_ERRORS` nie wymienia już SX1262.** Rada `cpu_frequency: 160MHz` trafia też do płytek CC1101 i LR1121, a 160 MHz jest ustawione we wszystkich przykładach. Nazwa kodu się nie zmienia.
+
+---
+
 ## Przykład mostu ESP-NOW: Wi-Fi nie staje już pod ruchem
 
 - **Most w [https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/tree/main/examples/repeater-espnow](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/tree/main/examples/repeater-espnow): nowy `espnow_tx_lock.cpp` i flaga kompilacji w `bridge_esp32c3.yaml`.** Pod ruchem przedłużacza ruch danych Wi-Fi mostu mógł stanąć (brak pingu, brak MQTT), choć odbiór ESP-NOW działał dalej; wracał dopiero po restarcie ok. 5 minut później, a w tym czasie ramki trzymał bufor płytki (stanowisko: C3 ok. 11 razy na dobę, S3 3 razy w 2 godziny). Przyczyna pasuje do otwartego zgłoszenia ESP-IDF ([esp-idf#19405](https://github.com/espressif/esp-idf/issues/19405)): wysłanie ESP-NOW może się zderzyć z kolejką TX sterownika Wi-Fi. Obejście z tego zgłoszenia trzyma blokadę sterownika Wi-Fi przy każdym wysłaniu ESP-NOW. Stanowisko: S3 49 h i C3 25 h przy tym samym ruchu, bez zawieszenia. Flaga używa nowego `esphome: build_flags:` (`platformio_options: build_flags` znika w ESPHome 2026.12.0). **Wgraj tylko most**: skopiuj `espnow_tx_lock.cpp` obok jego YAML i dopisz linie `build_flags:` i `includes:`; płytka bez zmian.
