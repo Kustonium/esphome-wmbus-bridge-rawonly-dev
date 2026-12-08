@@ -2,6 +2,17 @@
 
 [English version](RELEASE_NOTES.md)
 
+## Dokumentacja: opis wszystkich kodów podpowiedzi diagnostyki
+
+- **[DIAGNOSTIC_PL.md](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/DIAGNOSTIC_PL.md#hint_code-co-płytka-uważa-za-problem): tabela wszystkich 21 wartości `hint_code`**, które płytka wpisuje do `summary` i do linii logu `DIAG hint:`, w kolejności, w jakiej sprawdza je firmware: warunek i progi wzięte z kodu, co zwykle znaczy, co zrobić oraz na którym układzie i w którym trybie może wystąpić. Dotąd opisane były tylko `NO_DATA`, `RX_NO_MATCH`, `SIGNAL_TOO_STRONG` i `RX_READ_FAILURES`.
+- **[DIAGNOSTICS_QUICK_REFERENCE_PL.md](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/DIAGNOSTICS_QUICK_REFERENCE_PL.md):** te same kody, po jednej linii.
+- **[TROUBLESHOOTING_PL.md](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/TROUBLESHOOTING_PL.md#20-nagle-prawie-każda-ramka-c1-ma-błąd-crc-na-wszystkich-licznikach-naraz), nowy scenariusz 20:** nagle każda ramka C1 pada na CRC, na wszystkich licznikach naraz (`C1_INTERFERENCE_OR_RX`).
+- **[CONTRIBUTING_PL.md](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/CONTRIBUTING_PL.md#zmiany-w-odbiorze-radia):** dwie nowe zasady pomiaru zmiany w odbiorze: zamiana płytek albo anten w blokach A-B-B-A i próg „brak różnicy” ustalony przed pomiarem.
+
+Bez zmian w kodzie.
+
+---
+
 ## Przykład mostu ESP-NOW: Wi-Fi nie staje już pod ruchem
 
 - **Most w [https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/tree/main/examples/repeater-espnow](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/tree/main/examples/repeater-espnow): nowy `espnow_tx_lock.cpp` i flaga kompilacji w `bridge_esp32c3.yaml`.** Pod ruchem przedłużacza ruch danych Wi-Fi mostu mógł stanąć (brak pingu, brak MQTT), choć odbiór ESP-NOW działał dalej; wracał dopiero po restarcie ok. 5 minut później, a w tym czasie ramki trzymał bufor płytki (stanowisko: C3 ok. 11 razy na dobę, S3 3 razy w 2 godziny). Przyczyna pasuje do otwartego zgłoszenia ESP-IDF ([esp-idf#19405](https://github.com/espressif/esp-idf/issues/19405)): wysłanie ESP-NOW może się zderzyć z kolejką TX sterownika Wi-Fi. Obejście z tego zgłoszenia trzyma blokadę sterownika Wi-Fi przy każdym wysłaniu ESP-NOW. Stanowisko: S3 49 h i C3 25 h przy tym samym ruchu, bez zawieszenia. Flaga używa nowego `esphome: build_flags:` (`platformio_options: build_flags` znika w ESPHome 2026.12.0). **Wgraj tylko most**: skopiuj `espnow_tx_lock.cpp` obok jego YAML i dopisz linie `build_flags:` i `includes:`; płytka bez zmian.
