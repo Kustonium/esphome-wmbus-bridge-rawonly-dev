@@ -2,6 +2,18 @@
 
 [English version](RELEASE_NOTES.md)
 
+## Dokumentacja: krócej i z osobną ścieżką dla tych, którzy chcą, żeby po prostu działało
+
+- **[Spis dokumentacji](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/README_PL.md)** ma teraz dwie ścieżki: „Chcę, żeby działało” (szybki start, rozwiązywanie problemów, wybór układu) i „Chcę rozumieć i stroić” (cała reszta). Szybkiego startu wcześniej w spisie nie było.
+- **Usunięte:** `README_FULL_PL` (starszy tekst README; wszystko z niego jest w referencji konfiguracji, diagnostyce i głównym README) oraz `README_DIAGNOSTICS_SNIPPET_PL` (fragment powtarzający stronę diagnostyki). Usunięty też link do strony `MIGRATION_PL`, która nigdy nie istniała.
+- **Przeniesione do [`docs/dev/`](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/dev/README_PL.md):** notatki z testów CC1101 RX i diagnostyki czasu pracy LR1121. Opisują testy na stanowisku, a nie zwykłe używanie.
+- **[Referencja konfiguracji](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/CONFIG_REFERENCE_MINIMAL_PL.md):** cztery opcje CC1101 opisane dotąd tylko w notatkach z testów (`cc1101_carrier_sense`, `cc1101_sync_15_16`, `cc1101_rx_state_wait`, `cc1101_idle_rx_refresh`) są teraz w tabeli.
+- Cztery dokumenty miały jako tytuł nazwę pliku; teraz mają prawdziwy tytuł.
+
+Bez zmian w kodzie.
+
+---
+
 ## Dokumentacja: opis wszystkich kodów podpowiedzi diagnostyki
 
 - **[DIAGNOSTIC_PL.md](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/DIAGNOSTIC_PL.md#hint_code-co-płytka-uważa-za-problem): tabela wszystkich 21 wartości `hint_code`**, które płytka wpisuje do `summary` i do linii logu `DIAG hint:`, w kolejności, w jakiej sprawdza je firmware: warunek i progi wzięte z kodu, co zwykle znaczy, co zrobić oraz na którym układzie i w którym trybie może wystąpić. Dotąd opisane były tylko `NO_DATA`, `RX_NO_MATCH`, `SIGNAL_TOO_STRONG` i `RX_READ_FAILURES`.
@@ -142,7 +154,7 @@ Bez zmian w kodzie.
 
 - Nowe przełączniki `cc1101_rx_state_wait` i `cc1101_idle_rx_refresh`, oba domyślnie wyłączone. Osobno testują restart potwierdzany MARCSTATE i odświeżanie bezczynnego RX co około 50 ms; nie zmieniają `cc1101_sync_15_16`.
 - Raporty konfiguracji/statusu pokazują ustawienia oraz liczniki prób odświeżenia i timeoutów. Testy hostowe obejmują zmiany stanu, timeouty i nadejście ramki podczas kontroli; wynik RF wymaga pomiaru.
-- Procedura A–B–A i ograniczenia: [testy CC1101 RX](CC1101_RX_BENCH_PL.md).
+- Procedura A–B–A i ograniczenia: [testy CC1101 RX](dev/CC1101_RX_BENCH_PL.md).
 
 ## Tryb nasłuchu przełączany z dodatku Home Assistant, bez kompilacji
 

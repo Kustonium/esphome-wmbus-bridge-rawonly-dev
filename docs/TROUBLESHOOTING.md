@@ -1,4 +1,4 @@
-# TROUBLESHOOTING.md
+# Troubleshooting by symptom
 
 [Polska wersja](TROUBLESHOOTING_PL.md)
 

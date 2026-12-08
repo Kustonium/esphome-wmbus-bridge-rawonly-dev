@@ -64,6 +64,10 @@ Poprawny telegram S1 jest publikowany na `wmbus/<topic_name>/telegram` tak samo 
 | `clear_device_errors_on_boot` | `SX1262` | `false` | zaawansowana | kasuj rejestr błędów układu przy starcie; **zalecane na płytkach z TCXO** — bez tego `XOSC_START_ERR` jest tam zapalone zawsze i nic nie znaczy |
 | `publish_dev_err_after_clear` | `SX1262` | `false` | zaawansowana | opublikuj ponownie odczytany stan błędów po skasowaniu; jedyny sposób, by zobaczyć go na węźle, który nic nie odbiera |
 | `cc1101_allow_experimental` | `CC1101` | `false` | wymaga jawnej zgody | wymagane do uruchomienia CC1101 |
+| `cc1101_carrier_sense` | `CC1101` | `true` | zaawansowana | synchronizacja T1/C1 liczy się tylko przy wykrytej nośnej; `false` zmierzono jako szkodliwe (synchronizacje na szumie), tylko w YAML. Pomiary: [testy CC1101 RX](dev/CC1101_RX_BENCH_PL.md) |
+| `cc1101_sync_15_16` | `CC1101` | `false` | zaawansowana | słowo synchronizacji T1/C1: `false` = musi zgadzać się 16 z 16 bitów, `true` = 15 z 16; wykrywanie nośnej działa w obu przypadkach. S1 zawsze używa 15/16 |
+| `cc1101_rx_state_wait` | `CC1101` | `false` | zaawansowana | przy restarcie RX czeka, aż układ potwierdzi stan IDLE, a potem RX, zamiast wysyłać komendy na ślepo |
+| `cc1101_idle_rx_refresh` | `CC1101` | `false` | zaawansowana | odświeża RX mniej więcej co 50 ms, gdy nic nie przychodzi; pomaga przy jednym lub kilku licznikach z długimi przerwami, przy setkach liczników kosztuje 2–3 punkty na mocnych ramkach |
 | `gdo0_pin`, `gdo2_pin` | `CC1101` | wymagane | publiczna | dual IRQ; single-IRQ CC1101 nie jest wspierany |
 | `spi_data_rate` | wszystkie | `2000000` (2 MHz) | zaawansowana | zegar SPI **tego urządzenia**, nie całej magistrali. Obniż, zanim zaczniesz podejrzewać układ: moduł na przewodach dupont potrafi gubić bity przy 2 MHz nawet na zdrowych 3,3 V, a objaw jest cichy — rejestry odczytują się jako wartości domyślne i radio zachowuje się jak źle skonfigurowane. Sprawdź `reg_write_retries` w linii `CC1101 debug status`: wartość > 0 potwierdza nieudaną weryfikację zapisu |
 | `lr1121_allow_experimental` | `LR1121` | `false` | wymaga jawnej zgody | wymagane do uruchomienia LR1121 |

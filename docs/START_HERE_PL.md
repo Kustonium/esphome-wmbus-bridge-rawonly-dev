@@ -1,4 +1,4 @@
-# START_HERE_PL.md
+# Od czego zacząć: jak czytać to repozytorium
 
 [English version](START_HERE.md)
 

@@ -1,4 +1,4 @@
-# BENCHMARKS.md
+# Benchmarks: boards compared on real meters
 
 [Polska wersja](BENCHMARKS_PL.md)
 

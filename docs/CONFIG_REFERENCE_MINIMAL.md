@@ -64,6 +64,10 @@ A valid S1 telegram is published on `wmbus/<topic_name>/telegram` just like vali
 | `clear_device_errors_on_boot` | `SX1262` | `false` | advanced | clear device errors at startup; **recommended on TCXO boards**, where `XOSC_START_ERR` otherwise stays set and conveys no useful information |
 | `publish_dev_err_after_clear` | `SX1262` | `false` | advanced | publish errors read back after clearing; the only way to see them on a node receiving no frames |
 | `cc1101_allow_experimental` | `CC1101` | `false` | safety gate | required to start CC1101 |
+| `cc1101_carrier_sense` | `CC1101` | `true` | advanced | T1/C1 sync only counts with carrier sense; `false` was measured harmful (noise syncs) and is YAML only. Measurements: [CC1101 RX bench](dev/CC1101_RX_BENCH.md) |
+| `cc1101_sync_15_16` | `CC1101` | `false` | advanced | T1/C1 sync word: `false` = 16 of 16 bits must match, `true` = 15 of 16; carrier sense stays on either way. S1 always uses 15/16 |
+| `cc1101_rx_state_wait` | `CC1101` | `false` | advanced | on RX restart, wait for the chip to confirm IDLE and then RX instead of sending the strobes blind |
+| `cc1101_idle_rx_refresh` | `CC1101` | `false` | advanced | re-arm RX about every 50 ms while idle; helps one or a few meters with long quiet gaps, costs 2–3 points on strong frames with hundreds of meters |
 | `gdo0_pin`, `gdo2_pin` | `CC1101` | required | public | dual IRQ; single-IRQ CC1101 is unsupported |
 | `spi_data_rate` | all | `2000000` (2 MHz) | advanced | SPI clock for **this device**, not the whole bus. Lower it before suspecting the chip: a module on jumper wires can lose bits at 2 MHz even with a healthy 3.3 V supply. Registers may read as defaults and the radio may appear misconfigured. Check `reg_write_retries` in `CC1101 debug status`: a value above zero shows failed write-back verification |
 | `lr1121_allow_experimental` | `LR1121` | `false` | safety gate | required to start LR1121 |

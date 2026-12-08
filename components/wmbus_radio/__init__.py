@@ -565,7 +565,7 @@ BASE_CONFIG_SCHEMA = (
             # 0 = off. Any other value is written into the undocumented
             # expected-packet-length register after each SetRx, overriding what
             # SetPacketParams declared. Bench experiment only; see
-            # docs/LR1121-runtime-diagnostics.md.
+            # docs/dev/LR1121-runtime-diagnostics.md.
             cv.Optional(CONF_LR1121_EXPECTED_LEN_OVERRIDE, default=0): cv.int_range(min=0, max=4095),
             # Early sync-word interrupt on T1/C1, so the live position counter can
             # be sampled mid-frame. Diagnostic; inflates rx_preamble_failed.
