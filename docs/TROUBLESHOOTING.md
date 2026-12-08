@@ -2,9 +2,59 @@
 
 [Polska wersja](TROUBLESHOOTING_PL.md)
 
-Symptom-based troubleshooting for `wmbus_radio`.
+Start with the table below and find your symptom. Sections marked "advanced" assume you read the
+board's diagnostics (described in [`DIAGNOSTIC.md`](DIAGNOSTIC.md)); if you don't, you can skip them.
 
-## Golden rule
+## Start from the symptom
+
+| What you see | Where to look |
+|---|---|
+| The board receives nothing: no `Have data` lines in the log | [§12](#12-radio-is-active-but-there-are-no-have-data-lines); LR1121 board: [§16](#16-lr1121-board-looks-dead-or-s1-is-worse-than-expected); S1 mode: [§10](#10-s1-mode-receives-nothing) |
+| One meter never shows up, the others do | [One meter never shows up](#one-meter-never-shows-up-the-others-do) |
+| A meter comes and goes, or one board hears it and another does not | [§19](#19-a-weak-meter-comes-and-goes-or-one-board-hears-it-and-another-does-not) |
+| The meter is in the add-on, but without a value | the meter encrypts, you need the AES key: [quick start, step 4](QUICKSTART.md#4-add-your-meters) |
+| The board receives, the add-on sees nothing | [§15](#15-mqtt-is-down-but-radio-should-still-work) |
+| Few frames, and all of them at a similar signal level | [§13](#13-frames-arrive-but-few-of-them---and-every-rssi-sits-in-a-narrow-band) |
+| A long telegram (e.g. a 3-phase electricity meter) does not come through | [§6](#6-truncated-is-high) |
+| The board reboots every 15 minutes | [§17](#17-the-board-reboots-every-15-minutes) |
+| `task stack overflow` in the log | [§14](#14-task-stack-overflow-in-logs-xiao-and-similar-boards) |
+| The add-on says "no timestamp" | [§18](#18-add-on-says-no-timestamp-for-a-board-that-has-time-configured) |
+| Suddenly every C1 frame fails CRC | [§20](#20-suddenly-almost-every-c1-frame-fails-crc-on-every-meter-at-once-advanced) |
+
+## Which chip does my board have
+
+Simplest: find the `radio_type:` line in the board YAML. Or use the table:
+
+| Board | Chip |
+|---|---|
+| XIAO ESP32-S3 + Wio-SX1262, Heltec WiFi LoRa 32 V3 / V4 / V4-R8, LilyGO T-Beam with SX1262 | `SX1262` |
+| Heltec V2, LilyGO T3 | `SX1276` |
+| Waveshare ESP32-S3-LR1121 | `LR1121` |
+| ESP32 with a CC1101 module | `CC1101` |
+
+## One meter never shows up, the others do
+
+First check whether the board hears it at all: in the add-on, **OPEN WEB UI** → **Received / Search**,
+type the meter's display reading into **Filter by value**.
+
+Causes, most common first:
+
+1. **The meter sends in C1 mode and the board listens to T1 only.** True for some meters, e.g. some
+   Techem. In the board YAML change `listen_mode: t1` to `listen_mode: both` and **Install** again.
+   `both` costs T1 reception a little ([§7](#7-both-works-but-t1-got-much-worse-advanced)).
+2. **The signal is too weak**, usually a basement or several floors of concrete in the way. Put the
+   antenna higher, away from cables, and move it a few centimetres at a time ([§19](#19-a-weak-meter-comes-and-goes-or-one-board-hears-it-and-another-does-not)). If that
+   is not enough, a second board closer to the meter: [ESP-NOW bridge](../examples/repeater-espnow/README.md).
+3. **The meter is just quiet.** Many meters do not send at night or at weekends, some send rarely.
+   Give the board at least a day.
+4. **The meter is listed, but without a value:** it encrypts, you need the AES key.
+
+How you know it works: the meter shows up in the **Received** view and keeps coming back.
+
+## Golden rule (advanced)
+
+The items below are the MQTT topics `wmbus/<topic_name>/diag/...` and the `DIAG` lines in the board
+log; [`DIAGNOSTIC.md`](DIAGNOSTIC.md) describes them.
 
 Read diagnostics in this order:
 
@@ -18,7 +68,7 @@ Read diagnostics in this order:
 
 If you skip `meter_window`, you can fool yourself. If you skip `suggestion` and `busy_ether_changed`, you can also miss what the repo is already telling you about why SX1276 changed behaviour.
 
-## 1. `summary` looks good, but the meter is still missing packets
+## 1. `summary` looks good, but the meter is still missing packets (advanced)
 
 Most likely causes:
 
@@ -38,7 +88,7 @@ Practical conclusion:
 
 A clean `summary` does **not** prove good real reception. Trust `meter_window` first.
 
-## 2. `drop_pct` is low, but real results are bad
+## 2. `drop_pct` is low, but real results are bad (advanced)
 
 Most likely on `SX1276` with `adaptive`.
 
@@ -52,9 +102,9 @@ What to do:
 
 - look at `meter_window`,
 - compare with `listen_mode: t1` instead of `both`,
-- keep `sx1276_busy_ether_mode: adaptive` unless you have evidence the environment is calm.
+- keep `sx1276_busy_ether_mode` at the default `normal`; `adaptive` only for measured overload ([§8](#8-which-sx1276_busy_ether_mode-should-i-use-advanced)).
 
-## 3. `meter_window.win_avg_interval_s` is much larger than expected
+## 3. `meter_window.win_avg_interval_s` is much larger than expected (advanced)
 
 This is one of the strongest signs of real packet loss.
 
@@ -72,7 +122,7 @@ Most likely causes:
 - `both` overhead,
 - `SX1276` limit under time pressure.
 
-## 4. Many `false_start_like`, `probe_start_aborted`, or `preamble_read_failed`
+## 4. Many `false_start_like`, `probe_start_aborted`, or `preamble_read_failed` (advanced)
 
 Most likely causes:
 
@@ -89,7 +139,7 @@ What to do:
 - focus on `meter_window` for highlighted meters,
 - compare day vs night.
 
-## 5. High `dll_crc_failed` with decent RSSI
+## 5. High `dll_crc_failed` with decent RSSI (advanced)
 
 This usually points to:
 
@@ -122,7 +172,7 @@ What to check:
 - whether the issue is specific to one large/frequent meter,
 - whether the issue worsens during the day.
 
-## 7. `both` works, but T1 got much worse
+## 7. `both` works, but T1 got much worse (advanced)
 
 That is expected in many real environments.
 
@@ -137,7 +187,7 @@ What to do:
 - if you need reliable mixed mode, use two devices,
 - on one device, prefer `SX1262` over `SX1276`.
 
-## 8. Which `sx1276_busy_ether_mode` should I use?
+## 8. Which `sx1276_busy_ether_mode` should I use? (advanced)
 
 Stay on the default:
 
@@ -171,7 +221,7 @@ counted as dropped are no longer attempted at all.
 
 `aggressive` is a deliberate test setting, not a daily one.
 
-## 9. I need a sane diagnostic profile
+## 9. I need a sane diagnostic profile (advanced)
 
 Typical safe profile:
 
@@ -214,7 +264,7 @@ If valid S1 telegrams are received, they are forwarded to MQTT like T1/C1 telegr
 
 Do not debug meter drivers or AES keys until the ESP publishes valid telegrams to MQTT.
 
-## 11. The shortest decision path
+## 11. The shortest decision path (advanced)
 
 - use `SX1262` if reliability matters,
 - use `SX1276` only when the environment is easier or the traffic is slower,
@@ -450,7 +500,8 @@ had heard every day before.
 What to do:
 
 - move the antenna in steps of a few centimetres and watch the meter you care
-  about for a few transmission intervals at each spot (`meter_window`);
+  about for a few transmission intervals at each spot: simplest in the add-on's
+  **Received** view, precisely in `meter_window`;
 - keep the antenna away from cables - power, USB, Ethernet - and higher rather
   than lower;
 - if two groups of meters need different spots, two receivers in two places hear
@@ -458,7 +509,7 @@ What to do:
 - when comparing two boards, put them on the same antenna in the same spot, one
   after the other. Otherwise you are comparing the spots.
 
-## 20. Suddenly almost every C1 frame fails CRC, on every meter at once
+## 20. Suddenly almost every C1 frame fails CRC, on every meter at once (advanced)
 
 Symptom: C1 reception was normal, and from one minute on every C1 frame fails
 the DLL CRC, for all meters together. `summary` shows `ok` = 0 with
@@ -485,5 +536,5 @@ What to do:
   it is the ether, otherwise this board or its surroundings;
 - check `rx_path.irq_start`: `c1a`/`c1b` still counting means C1 is heard and
   lost later, not missing;
-- if reception comes back only after a restart of the board, open an issue with
+- if reception comes back only after a restart of the board, [open an issue](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/issues) with
   the log from a few minutes before and after.

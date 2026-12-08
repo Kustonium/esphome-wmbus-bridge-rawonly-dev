@@ -2,6 +2,16 @@
 
 [Polska wersja](RELEASE_NOTES_PL.md)
 
+## Docs: quick start and troubleshooting checked with a beginner's eyes
+
+- **[Troubleshooting](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/TROUBLESHOOTING.md)** starts with a "Start from the symptom" table in plain words, a board-to-chip table, and a new section for the most common question: one meter never shows up while the others do. Sections that need the diagnostics are marked "advanced".
+- **Fixed a contradiction:** section 2 still said to keep `sx1276_busy_ether_mode: adaptive`; the default and the advice in section 8 is `normal`.
+- **[Quick start](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/QUICKSTART.md):** every board links straight to its `*_clean.yaml` and shows its chip; where to open the board log and how long to wait; "Filter by value" takes the reading, not the meter number; how to tell a meter encrypts and who has the AES key; after changing `listen_mode`, install again.
+
+No code change.
+
+---
+
 ## Docs: shorter, with a path for people who just want it working
 
 - **[Documentation index](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/README.md)** now has two paths: "I want it to work" (quick start, troubleshooting, choosing a chip) and "I want to understand and tune it" (everything else). The quick start was not in the index before.

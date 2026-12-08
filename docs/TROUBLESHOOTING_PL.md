@@ -2,9 +2,59 @@
 
 [English version](TROUBLESHOOTING.md)
 
-Diagnostyka po objawach dla `wmbus_radio`.
+Zacznij od tabeli niżej i znajdź swój objaw. Sekcje oznaczone „zaawansowane” zakładają, że czytasz
+diagnostykę płytki (opis w [`DIAGNOSTIC_PL.md`](DIAGNOSTIC_PL.md)); jeśli nie, możesz je pominąć.
 
-## Złota zasada
+## Zacznij od objawu
+
+| Co widzisz | Gdzie szukać |
+|---|---|
+| Płytka nic nie odbiera: w logu brak linii `Have data` | [§12](#12-radio-jest-aktywne-ale-nie-ma-linii-have-data); płytka LR1121: [§16](#16-płytka-lr1121-wygląda-na-martwą-albo-s1-jest-gorsze-niż-powinno); tryb S1: [§10](#10-tryb-s1-nic-nie-odbiera) |
+| Jeden licznik nie pojawia się wcale, a inne są | [Jeden licznik nie pojawia się wcale](#jeden-licznik-nie-pojawia-się-wcale-a-inne-są) |
+| Licznik raz jest, raz go nie ma, albo jedna płytka go słyszy, a druga nie | [§19](#19-słaby-licznik-raz-jest-raz-go-nie-ma-albo-jedna-płytka-go-słyszy-a-druga-nie) |
+| Licznik widać w dodatku, ale bez wartości | licznik szyfruje, potrzebny klucz AES: [szybki start, krok 4](QUICKSTART_PL.md#4-dodanie-liczników) |
+| Płytka odbiera, a dodatek nic nie widzi | [§15](#15-mqtt-leży-ale-radio-powinno-dalej-działać) |
+| Ramek jest mało, a wszystkie mają podobny poziom sygnału | [§13](#13-ramki-są-ale-mało--i-wszystkie-rssi-w-wąskim-paśmie) |
+| Długi telegram (np. licznik prądu 3-fazowy) nie przechodzi | [§6](#6-dużo-truncated) |
+| Płytka restartuje się co 15 minut | [§17](#17-płytka-restartuje-się-co-15-minut) |
+| W logu `task stack overflow` | [§14](#14-task-stack-overflow-w-logach-xiao-i-podobne-płytki) |
+| Dodatek pisze „brak znacznika czasu” | [§18](#18-dodatek-pisze-brak-znacznika-czasu-chociaż-płytka-ma-time-w-yaml) |
+| Nagle wszystkie ramki C1 mają błąd CRC | [§20](#20-nagle-prawie-każda-ramka-c1-ma-błąd-crc-na-wszystkich-licznikach-naraz-zaawansowane) |
+
+## Jaki układ ma moja płytka
+
+Najprościej: w YAML płytki znajdź linię `radio_type:`. Albo z tabeli:
+
+| Płytka | Układ |
+|---|---|
+| XIAO ESP32-S3 + Wio-SX1262, Heltec WiFi LoRa 32 V3 / V4 / V4-R8, LilyGO T-Beam z SX1262 | `SX1262` |
+| Heltec V2, LilyGO T3 | `SX1276` |
+| Waveshare ESP32-S3-LR1121 | `LR1121` |
+| ESP32 z modułem CC1101 | `CC1101` |
+
+## Jeden licznik nie pojawia się wcale, a inne są
+
+Najpierw sprawdź, czy płytka go w ogóle słyszy: w dodatku **OPEN WEB UI** → **Odbierane / Szukaj**,
+w **Filtruj po wartości** wpisz odczyt z wyświetlacza licznika.
+
+Przyczyny, od najczęstszej:
+
+1. **Licznik nadaje w trybie C1, a płytka słucha tylko T1.** Dotyczy części liczników, np. niektórych
+   Techem. W YAML płytki zmień `listen_mode: t1` na `listen_mode: both` i zrób ponownie **Install**.
+   `both` trochę osłabia odbiór T1 ([§7](#7-both-działa-ale-t1-zrobiło-się-dużo-gorsze-zaawansowane)).
+2. **Za słaby sygnał**, zwykle piwnica albo kilka pięter i beton po drodze. Antena wyżej, z dala od
+   kabli, i przesuwaj ją o kilka centymetrów ([§19](#19-słaby-licznik-raz-jest-raz-go-nie-ma-albo-jedna-płytka-go-słyszy-a-druga-nie)). Jeśli to nie wystarczy, druga płytka
+   bliżej licznika: [most ESP-NOW](../examples/repeater-espnow/README_PL.md).
+3. **Licznik akurat milczy.** Wiele liczników nie nadaje w nocy i w weekend, część nadaje rzadko.
+   Daj płytce co najmniej dobę.
+4. **Licznik jest na liście, ale bez wartości:** szyfruje, potrzebny klucz AES.
+
+Po czym poznasz, że działa: licznik pojawia się w widoku **Odbierane** i wraca tam regularnie.
+
+## Złota zasada (zaawansowane)
+
+To, co wymienia lista niżej, to tematy MQTT `wmbus/<topic_name>/diag/...` i linie `DIAG` w logu płytki;
+opisuje je [`DIAGNOSTIC_PL.md`](DIAGNOSTIC_PL.md).
 
 Czytaj diagnostykę w tej kolejności:
 
@@ -18,7 +68,7 @@ Czytaj diagnostykę w tej kolejności:
 
 Jeśli pominiesz `meter_window`, łatwo oszukasz samego siebie. Jeśli pominiesz `suggestion` i `busy_ether_changed`, łatwo też przegapisz to, co repo już samo mówi o przyczynie zmiany zachowania SX1276.
 
-## 1. `summary` wygląda dobrze, ale licznik nadal gubi pakiety
+## 1. `summary` wygląda dobrze, ale licznik nadal gubi pakiety (zaawansowane)
 
 Najbardziej prawdopodobne przyczyny:
 
@@ -38,7 +88,7 @@ Wniosek praktyczny:
 
 Czyste `summary` **nie** dowodzi dobrego realnego odbioru. Najpierw ufaj `meter_window`.
 
-## 2. `drop_pct` jest niski, ale realne wyniki są słabe
+## 2. `drop_pct` jest niski, ale realne wyniki są słabe (zaawansowane)
 
 Najczęściej dotyczy `SX1276` z `adaptive`.
 
@@ -52,9 +102,9 @@ Co zrobić:
 
 - patrz na `meter_window`,
 - porównaj z `listen_mode: t1` zamiast `both`,
-- zostaw `sx1276_busy_ether_mode: adaptive`, chyba że masz dowód, że eter jest spokojny.
+- zostaw `sx1276_busy_ether_mode` na domyślnym `normal`; `adaptive` tylko przy zmierzonym przeciążeniu ([§8](#8-którego-sx1276_busy_ether_mode-używać-zaawansowane)).
 
-## 3. `meter_window.win_avg_interval_s` jest dużo większe niż powinno
+## 3. `meter_window.win_avg_interval_s` jest dużo większe niż powinno (zaawansowane)
 
 To jeden z najmocniejszych dowodów realnej utraty pakietów.
 
@@ -72,7 +122,7 @@ Najbardziej prawdopodobne przyczyny:
 - overhead `both`,
 - limit `SX1276` pod presją czasu.
 
-## 4. Dużo `false_start_like`, `probe_start_aborted` albo `preamble_read_failed`
+## 4. Dużo `false_start_like`, `probe_start_aborted` albo `preamble_read_failed` (zaawansowane)
 
 Najbardziej prawdopodobne przyczyny:
 
@@ -89,7 +139,7 @@ Co zrobić:
 - skup się na `meter_window` dla liczników z `highlight_meters`,
 - porównaj dzień i noc.
 
-## 5. Wysokie `dll_crc_failed` przy przyzwoitym RSSI
+## 5. Wysokie `dll_crc_failed` przy przyzwoitym RSSI (zaawansowane)
 
 To zwykle wskazuje na:
 
@@ -122,7 +172,7 @@ Co sprawdzić:
 - czy problem dotyczy konkretnego dużego / częstego licznika,
 - czy problem nasila się w dzień.
 
-## 7. `both` działa, ale T1 zrobiło się dużo gorsze
+## 7. `both` działa, ale T1 zrobiło się dużo gorsze (zaawansowane)
 
 To jest spodziewane w wielu realnych środowiskach.
 
@@ -137,7 +187,7 @@ Co zrobić:
 - jeśli chcesz niezawodnego mixed-mode, użyj dwóch urządzeń,
 - przy jednym urządzeniu preferuj `SX1262` zamiast `SX1276`.
 
-## 8. Którego `sx1276_busy_ether_mode` używać?
+## 8. Którego `sx1276_busy_ether_mode` używać? (zaawansowane)
 
 Zostań przy domyślnym:
 
@@ -172,7 +222,7 @@ odrzucone, nie są już w ogóle próbowane.
 
 `aggressive` to ustawienie do świadomych testów, nie na co dzień.
 
-## 9. Potrzebuję sensownego profilu diagnostycznego
+## 9. Potrzebuję sensownego profilu diagnostycznego (zaawansowane)
 
 Typowy bezpieczny profil:
 
@@ -215,7 +265,7 @@ Jeżeli poprawne telegramy S1 zostaną odebrane, trafią do MQTT tak samo jak te
 
 Nie debuguj driverów liczników ani kluczy AES, dopóki ESP nie publikuje poprawnych telegramów do MQTT.
 
-## 11. Najkrótsza ścieżka decyzji
+## 11. Najkrótsza ścieżka decyzji (zaawansowane)
 
 - użyj `SX1262`, jeśli zależy Ci na niezawodności,
 - używaj `SX1276` tylko wtedy, gdy środowisko jest łatwiejsze albo ruch wolniejszy,
@@ -448,7 +498,8 @@ grupę liczników, którą wcześniej słyszała codziennie.
 Co robić:
 
 - przesuwaj antenę o kilka centymetrów i przy każdym położeniu obserwuj
-  interesujący licznik przez kilka jego interwałów nadawania (`meter_window`);
+  interesujący licznik przez kilka jego interwałów nadawania: najprościej w widoku
+  **Odbierane** w dodatku, dokładnie w `meter_window`;
 - trzymaj antenę z dala od kabli - zasilania, USB, Ethernetu - i raczej wyżej niż
   niżej;
 - jeśli dwie grupy liczników potrzebują różnych miejsc, dwa odbiorniki w dwóch
@@ -456,7 +507,7 @@ Co robić:
 - porównując dwie płytki, podłączaj je po kolei do tej samej anteny w tym samym
   miejscu. Inaczej porównujesz miejsca.
 
-## 20. Nagle prawie każda ramka C1 ma błąd CRC, na wszystkich licznikach naraz
+## 20. Nagle prawie każda ramka C1 ma błąd CRC, na wszystkich licznikach naraz (zaawansowane)
 
 Objaw: odbiór C1 był normalny, a od jednej minuty każda ramka C1 pada na CRC
 DLL, dla wszystkich liczników jednocześnie. `summary` pokazuje `ok` = 0 i
@@ -483,5 +534,5 @@ Co zrobić:
   wtedy to eter, w przeciwnym razie ta płytka albo jej otoczenie;
 - sprawdź `rx_path.irq_start`: jeśli `c1a`/`c1b` dalej rosną, C1 jest słyszane
   i gubione dalej, a nie nieobecne;
-- jeśli odbiór wraca dopiero po restarcie płytki, otwórz zgłoszenie z logiem z
+- jeśli odbiór wraca dopiero po restarcie płytki, [otwórz zgłoszenie](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/issues) z logiem z
   kilku minut przed i po.

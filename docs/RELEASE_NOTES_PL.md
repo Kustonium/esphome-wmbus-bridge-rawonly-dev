@@ -2,6 +2,16 @@
 
 [English version](RELEASE_NOTES.md)
 
+## Dokumentacja: szybki start i rozwiązywanie problemów sprawdzone oczami początkującego
+
+- **[Rozwiązywanie problemów](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/TROUBLESHOOTING_PL.md)** zaczyna się od tabeli „Zacznij od objawu” zwykłymi słowami, tabeli płytka → układ i nowej sekcji o najczęstszym pytaniu: jeden licznik nie pojawia się wcale, a inne są. Sekcje wymagające diagnostyki są oznaczone „zaawansowane”.
+- **Usunięta sprzeczność:** sekcja 2 nadal kazała zostawić `sx1276_busy_ether_mode: adaptive`; domyślne i zalecane w sekcji 8 jest `normal`.
+- **[Szybki start](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/QUICKSTART_PL.md):** każda płytka prowadzi prosto do swojego `*_clean.yaml` i ma podany układ; gdzie otworzyć log płytki i ile czekać; w „Filtruj po wartości” wpisuje się odczyt, nie numer licznika; jak poznać, że licznik szyfruje, i kto ma klucz AES; po zmianie `listen_mode` trzeba ponownie zrobić Install.
+
+Bez zmian w kodzie.
+
+---
+
 ## Dokumentacja: krócej i z osobną ścieżką dla tych, którzy chcą, żeby po prostu działało
 
 - **[Spis dokumentacji](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/README_PL.md)** ma teraz dwie ścieżki: „Chcę, żeby działało” (szybki start, rozwiązywanie problemów, wybór układu) i „Chcę rozumieć i stroić” (cała reszta). Szybkiego startu wcześniej w spisie nie było.
