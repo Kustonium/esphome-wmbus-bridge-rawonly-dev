@@ -266,8 +266,12 @@ void Radio::maybe_publish_suggestion_(uint32_t now_ms) {
   if (mqtt == nullptr || !mqtt->is_connected()) return;
 
   const std::string topic = this->diag_suggestion_topic_();
-  const bool is_sx1276 = (this->radio != nullptr && strcmp(this->radio->get_name(), "SX1276") == 0);
-  const char *chip = is_sx1276 ? "SX1276" : "SX1262";
+  // The chip comes from the driver itself. It used to be "SX1276" or else
+  // "SX1262", so CC1101 and LR1121 boards were labelled SX1262 in every
+  // suggestion (seen in a CC1101 user's export, 2026-11-28).
+  const char *chip = (this->radio != nullptr) ? this->radio->get_name() : "unknown";
+  const bool is_sx1276 = (strcmp(chip, "SX1276") == 0);
+  const bool is_sx1262 = (strcmp(chip, "SX1262") == 0);
 
   const uint32_t fsl = this->current_false_start_like_();
   const uint32_t total = this->diag_total_;
@@ -280,7 +284,7 @@ void Radio::maybe_publish_suggestion_(uint32_t now_ms) {
   // nothing but that meter would otherwise only ever be told to check wiring.
   if (this->over_capture_confirmed_) {
     publish_suggestion_(mqtt, topic, this->last_suggestion_ms_, now_ms, SUGGESTION_THROTTLE_MS_, this->diag_qos_,
-        this->radio != nullptr ? this->radio->get_name() : chip, "ENABLE_LONG_GFSK_PACKETS",
+        chip, "ENABLE_LONG_GFSK_PACKETS",
         "long_gfsk_packets", "true",
         "long_gfsk_packets: true",
         "A meter here sends frames longer than the receive path holds (payload read short on every transmission). Set long_gfsk_packets: true; it costs some sensitivity on weak meters.",
@@ -384,7 +388,9 @@ void Radio::maybe_publish_suggestion_(uint32_t now_ms) {
   // significance), drop_pct >= 5 (symbol errors must cause actual losses to be actionable),
   // total >= 20 (enough packets to distinguish real pattern from boot transient).
   // No YAML state to check — cpu_frequency is an ESPHome board setting, not a wmbus option.
-  if (!is_sx1276
+  // SX1262 only: the cpu_frequency advice and its text are about the SX1262. Checked as
+  // !is_sx1276 before, which sent it to CC1101 and LR1121 boards as well.
+  if (is_sx1262
       && t1_sym_inv_pct >= 10
       && this->diag_t1_symbols_total_ >= 500
       && drop_pct >= 5
