@@ -2,6 +2,17 @@
 
 [Polska wersja](RELEASE_NOTES_PL.md)
 
+## Docs: every diagnostic hint code explained
+
+- **[DIAGNOSTIC.md](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/DIAGNOSTIC.md#hint_code-what-the-board-thinks-is-wrong): a table of all 21 `hint_code` values** the board can put in `summary` and in the `DIAG hint:` log line, in the order the firmware checks them: the condition and thresholds taken from the code, what it usually means, what to do, and on which chip and mode it can appear. Until now only `NO_DATA`, `RX_NO_MATCH`, `SIGNAL_TOO_STRONG` and `RX_READ_FAILURES` were described.
+- **[DIAGNOSTICS_QUICK_REFERENCE.md](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/DIAGNOSTICS_QUICK_REFERENCE.md):** the same codes, one line each.
+- **[TROUBLESHOOTING.md](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/TROUBLESHOOTING.md#20-suddenly-almost-every-c1-frame-fails-crc-on-every-meter-at-once), new scenario 20:** suddenly every C1 frame fails CRC on all meters at once (`C1_INTERFERENCE_OR_RX`).
+- **[CONTRIBUTING.md](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/CONTRIBUTING.md#changing-how-the-radio-receives):** two more rules for measuring a receive change: swap boards or antennas in A-B-B-A blocks, and fix the threshold for "no difference" before measuring.
+
+No code change.
+
+---
+
 ## Diagnostics: suggestions name the right chip
 
 - **CC1101 and LR1121:** every `suggestion` event (`wmbus/<topic_name>/diag/suggestion`) carried `"chip":"SX1262"` on these boards, because the label was "SX1276" or else "SX1262". It now comes from the driver: `CC1101`, `LR1121`, `SX1262` or `SX1276`.

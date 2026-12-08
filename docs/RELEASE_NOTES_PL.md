@@ -2,6 +2,17 @@
 
 [English version](RELEASE_NOTES.md)
 
+## Dokumentacja: opis wszystkich kodów podpowiedzi diagnostyki
+
+- **[DIAGNOSTIC_PL.md](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/DIAGNOSTIC_PL.md#hint_code-co-płytka-uważa-za-problem): tabela wszystkich 21 wartości `hint_code`**, które płytka wpisuje do `summary` i do linii logu `DIAG hint:`, w kolejności, w jakiej sprawdza je firmware: warunek i progi wzięte z kodu, co zwykle znaczy, co zrobić oraz na którym układzie i w którym trybie może wystąpić. Dotąd opisane były tylko `NO_DATA`, `RX_NO_MATCH`, `SIGNAL_TOO_STRONG` i `RX_READ_FAILURES`.
+- **[DIAGNOSTICS_QUICK_REFERENCE_PL.md](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/DIAGNOSTICS_QUICK_REFERENCE_PL.md):** te same kody, po jednej linii.
+- **[TROUBLESHOOTING_PL.md](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/TROUBLESHOOTING_PL.md#20-nagle-prawie-każda-ramka-c1-ma-błąd-crc-na-wszystkich-licznikach-naraz), nowy scenariusz 20:** nagle każda ramka C1 pada na CRC, na wszystkich licznikach naraz (`C1_INTERFERENCE_OR_RX`).
+- **[CONTRIBUTING_PL.md](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/CONTRIBUTING_PL.md#zmiany-w-odbiorze-radia):** dwie nowe zasady pomiaru zmiany w odbiorze: zamiana płytek albo anten w blokach A-B-B-A i próg „brak różnicy” ustalony przed pomiarem.
+
+Bez zmian w kodzie.
+
+---
+
 ## Diagnostyka: sugestie podają właściwy układ
 
 - **CC1101 i LR1121:** każde zdarzenie `suggestion` (`wmbus/<topic_name>/diag/suggestion`) miało na tych płytkach `"chip":"SX1262"`, bo etykieta brzmiała „SX1276”, a w każdym innym przypadku „SX1262”. Teraz pochodzi ze sterownika: `CC1101`, `LR1121`, `SX1262` albo `SX1276`.
