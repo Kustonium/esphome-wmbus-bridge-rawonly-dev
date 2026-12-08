@@ -2,6 +2,15 @@
 
 [Polska wersja](RELEASE_NOTES_PL.md)
 
+## Manifest for YAML generators
+
+- **New file [`examples/manifest.json`](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/examples/manifest.json):** every `wmbus_radio` option with its default, allowed values and range, plus the `*_clean.yaml` board presets. It is generated from the component's schema by [`tests/ci/export_manifest.py`](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/tests/ci/export_manifest.py), and CI fails when it is out of date.
+- It is the groundwork for building a board's YAML in the Home Assistant add-on: the add-on reads the manifest at a release tag and pins the generated YAML to the same tag, so it cannot offer options the component does not have.
+
+No change to the firmware.
+
+---
+
 ## Docs checked against the current code
 
 - **`both` costs nothing on T1 any more**, but [troubleshooting](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/TROUBLESHOOTING.md) still recommended two separate receivers and said `both` hurts T1. That came from a bug fixed on 2026-09-30; the text now says so, and the old `both` part of [benchmarks](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/BENCHMARKS.md) is marked out of date.

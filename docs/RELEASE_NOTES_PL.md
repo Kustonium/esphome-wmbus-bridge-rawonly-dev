@@ -2,6 +2,15 @@
 
 [English version](RELEASE_NOTES.md)
 
+## Manifest dla generatorów YAML
+
+- **Nowy plik [`examples/manifest.json`](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/examples/manifest.json):** każda opcja `wmbus_radio` z wartością domyślną, dozwolonymi wartościami i zakresem oraz gotowe zestawy płytek z `*_clean.yaml`. Generuje go ze schematu komponentu [`tests/ci/export_manifest.py`](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/tests/ci/export_manifest.py), a CI zgłasza błąd, gdy plik jest nieaktualny.
+- To podstawa pod składanie YAML-a płytki w dodatku Home Assistant: dodatek czyta manifest z konkretnego wydania i przypina wygenerowany YAML do tego samego wydania, więc nie zaproponuje opcji, których komponent nie ma.
+
+Bez zmian w firmware.
+
+---
+
 ## Dokumentacja sprawdzona z aktualnym kodem
 
 - **`both` nie kosztuje już nic na T1**, a [rozwiązywanie problemów](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/TROUBLESHOOTING_PL.md) nadal zalecało dwa osobne odbiorniki i twierdziło, że `both` osłabia T1. To był skutek błędu poprawionego 30.09.2026; tekst teraz to mówi, a stara część o `both` w [pomiarach](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/BENCHMARKS_PL.md) jest oznaczona jako nieaktualna.
