@@ -2,6 +2,27 @@
 
 [English version](RELEASE_NOTES.md)
 
+## Dokumentacja sprawdzona z aktualnym kodem
+
+- **`both` nie kosztuje już nic na T1**, a [rozwiązywanie problemów](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/TROUBLESHOOTING_PL.md) nadal zalecało dwa osobne odbiorniki i twierdziło, że `both` osłabia T1. To był skutek błędu poprawionego 30.09.2026; tekst teraz to mówi, a stara część o `both` w [pomiarach](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/BENCHMARKS_PL.md) jest oznaczona jako nieaktualna.
+- **Przerwa w MQTT:** rozwiązywanie problemów cytowało linię logu, której nie ma. Domyślnie (`mqtt_buffer_size: 0`) wiadomości z czasu przerwy przepadają, a płytka po powrocie MQTT zgłasza, ile ich było; tekst to teraz mówi i odsyła do bufora.
+- **Linie logu** były pokazane jako „angielski / polski” w jednej linii; płytka pisze w jednym języku, wybranym przez `log_language`.
+- **[Referencja konfiguracji](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/CONFIG_REFERENCE_MINIMAL_PL.md):** cztery opcje stanowiskowe SX1262 nie były nigdzie opisane (`sx1262_stream_poll_ms`, `sx1262_stream_quiet_ms`, `sx1262_force_long_stream`, `sx1262_regulator`); `busy_pin` jest wymuszany tylko na LR1121.
+- **[Diagnostyka](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/DIAGNOSTIC_PL.md):** to, co wysyła każdy `diagnostic_mode`, zgadza się teraz z kodem (sugestie od `normal`, zdarzenia `debug` tylko dla `highlight_meters`).
+- Linki z diagnostyki do sekcji rozwiązywania problemów przestały działać po dopisaniu „zaawansowane”; naprawione.
+- **LR1121:** bez `lr1121_allow_experimental` błąd kompilacji mówił, że sterownik nigdy nie działał na sprzęcie. Teraz mówi, że działa na jednym modelu płytki w jednym domu.
+
+---
+
+## Dokumentacja: ścieżka dla początkujących zwykłym językiem
+
+- **[Szybki start](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/QUICKSTART_PL.md), [od czego zacząć](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/START_HERE_PL.md) i sekcje [rozwiązywania problemów](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/TROUBLESHOOTING_PL.md) dla początkujących** przepisane zdanie po zdaniu: żargon zastąpiony albo objaśniony przy pierwszym użyciu (driver, MQTT, broker, RSSI), krótsze zdania, najpierw co zrobić, potem dlaczego. Szczegóły diagnostyki zostały, oznaczone dla tych, którzy ją czytają. Te same fakty i nagłówki; sekcje zaawansowane bez zmian.
+- **CC1101 w szybkim starcie:** tekst mówił, że układu nigdy nie testowano na stanowisku projektu i że S1 nie jest zmierzone. Oba zdania były nieaktualne; teraz zgadza się z [wyborem układu radiowego](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/CHIP_SELECTION_PL.md) (działa w T1, w S1 słyszy o około 5 dB słabiej).
+
+Bez zmian w kodzie.
+
+---
+
 ## Dokumentacja: szybki start i rozwiązywanie problemów sprawdzone oczami początkującego
 
 - **[Rozwiązywanie problemów](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/TROUBLESHOOTING_PL.md)** zaczyna się od tabeli „Zacznij od objawu” zwykłymi słowami, tabeli płytka → układ i nowej sekcji o najczęstszym pytaniu: jeden licznik nie pojawia się wcale, a inne są. Sekcje wymagające diagnostyki są oznaczone „zaawansowane”.
@@ -28,7 +49,7 @@ Bez zmian w kodzie.
 
 - **[DIAGNOSTIC_PL.md](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/DIAGNOSTIC_PL.md#hint_code-co-płytka-uważa-za-problem): tabela wszystkich 21 wartości `hint_code`**, które płytka wpisuje do `summary` i do linii logu `DIAG hint:`, w kolejności, w jakiej sprawdza je firmware: warunek i progi wzięte z kodu, co zwykle znaczy, co zrobić oraz na którym układzie i w którym trybie może wystąpić. Dotąd opisane były tylko `NO_DATA`, `RX_NO_MATCH`, `SIGNAL_TOO_STRONG` i `RX_READ_FAILURES`.
 - **[DIAGNOSTICS_QUICK_REFERENCE_PL.md](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/DIAGNOSTICS_QUICK_REFERENCE_PL.md):** te same kody, po jednej linii.
-- **[TROUBLESHOOTING_PL.md](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/TROUBLESHOOTING_PL.md#20-nagle-prawie-każda-ramka-c1-ma-błąd-crc-na-wszystkich-licznikach-naraz), nowy scenariusz 20:** nagle każda ramka C1 pada na CRC, na wszystkich licznikach naraz (`C1_INTERFERENCE_OR_RX`).
+- **[TROUBLESHOOTING_PL.md](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/TROUBLESHOOTING_PL.md#20-nagle-prawie-każda-ramka-c1-ma-błąd-crc-na-wszystkich-licznikach-naraz-zaawansowane), nowy scenariusz 20:** nagle każda ramka C1 pada na CRC, na wszystkich licznikach naraz (`C1_INTERFERENCE_OR_RX`).
 - **[CONTRIBUTING_PL.md](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/CONTRIBUTING_PL.md#zmiany-w-odbiorze-radia):** dwie nowe zasady pomiaru zmiany w odbiorze: zamiana płytek albo anten w blokach A-B-B-A i próg „brak różnicy” ustalony przed pomiarem.
 
 Bez zmian w kodzie.
