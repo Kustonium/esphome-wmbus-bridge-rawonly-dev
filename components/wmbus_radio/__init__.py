@@ -966,11 +966,12 @@ def _validate_radio_pins(config):
     if radio_type == "LR1121":
         if not config.get(CONF_LR1121_ALLOW_EXPERIMENTAL, False):
             raise cv.Invalid(
-                "LR1121 support has never been run against hardware - it was written from the datasheet, "
-                "the board schematic and the vendor package. Set lr1121_allow_experimental: true if you "
-                "intend to be the one who finds out. Expect to check tcxo_voltage first (see examples/LR1121/). / "
-                "Obsluga LR1121 nie byla nigdy uruchomiona na sprzecie - powstala z dokumentacji i schematu. "
-                "Ustaw lr1121_allow_experimental: true, jesli chcesz to sprawdzic jako pierwszy."
+                "LR1121 support is experimental: it runs on one board model (Waveshare ESP32-S3-LR1121-HF) "
+                "in one home. Set lr1121_allow_experimental: true after reading examples/LR1121/; "
+                "check tcxo_voltage first. / "
+                "Obsluga LR1121 jest eksperymentalna: dziala na jednym modelu plytki (Waveshare ESP32-S3-LR1121-HF) "
+                "w jednym domu. Ustaw lr1121_allow_experimental: true po przeczytaniu examples/LR1121/; "
+                "najpierw sprawdz tcxo_voltage."
             )
         if CONF_BUSY_PIN not in config:
             raise cv.Invalid(

@@ -41,7 +41,7 @@ Przyczyny, od najczęstszej:
 
 1. **Licznik nadaje w trybie C1, a płytka słucha tylko T1.** Dotyczy części liczników, np. niektórych
    Techem. W YAML płytki zmień `listen_mode: t1` na `listen_mode: both` i zrób ponownie **Install**.
-   `both` trochę osłabia odbiór T1 ([§7](#7-both-działa-ale-t1-zrobiło-się-dużo-gorsze-zaawansowane)).
+   Na `SX1262`, `LR1121` i `SX1276` `both` nie osłabia już odbioru T1 ([§7](#7-both-działa-ale-t1-zrobiło-się-dużo-gorsze-zaawansowane)).
 2. **Za słaby sygnał**, zwykle piwnica albo kilka pięter i beton po drodze. Antena wyżej, z dala od
    kabli, i przesuwaj ją o kilka centymetrów ([§19](#19-słaby-licznik-raz-jest-raz-go-nie-ma-albo-jedna-płytka-go-słyszy-a-druga-nie)). Jeśli to nie wystarczy, druga płytka
    bliżej licznika: [most ESP-NOW](../examples/repeater-espnow/README_PL.md).
@@ -175,18 +175,15 @@ i czy w dzień jest gorzej niż w nocy.
 
 ## 7. `both` działa, ale T1 zrobiło się dużo gorsze (zaawansowane)
 
-To jest spodziewane w wielu realnych środowiskach.
+Od poprawki słowa synchronizacji (30.09.2026) `both` nie ma mierzalnego kosztu dla T1 na `SX1262`,
+`LR1121` i `SX1276` ([wybór układu radiowego](CHIP_SELECTION_PL.md)). Starsze wyniki, w których
+`both` wyraźnie osłabiało T1, pochodziły z błędu sprzed tej poprawki.
 
-Dlaczego:
+Jeśli mimo to T1 jest gorsze w `both`:
 
-- `both` dokłada overhead przełączania nawet przy małym realnym ruchu C1,
-- ten koszt szczególnie boli na `SX1276`.
-
-Co zrobić:
-
-- najpierw porównaj z `listen_mode: t1`,
-- jeśli chcesz niezawodnego mixed-mode, użyj dwóch urządzeń,
-- przy jednym urządzeniu preferuj `SX1262` zamiast `SX1276`.
+- sprawdź, czy płytka ma aktualny firmware,
+- porównaj z `listen_mode: t1` w tych samych godzinach i tym samym typie dnia,
+- na `CC1101` koszt `both` nie był zmierzony ponownie po poprawce.
 
 ## 8. Którego `sx1276_busy_ether_mode` używać? (zaawansowane)
 
@@ -274,17 +271,17 @@ kluczach AES.
 - użyj `SX1262`, jeśli zależy Ci na niezawodności,
 - używaj `SX1276` tylko wtedy, gdy środowisko jest łatwiejsze albo ruch wolniejszy,
 - nie ufaj samemu `summary`,
-- dla środowisk mieszanych T1/C1 dwa dedykowane urządzenia są lepsze niż jeden setup `both`.
+- przy licznikach T1 i C1 wystarczy jedno urządzenie w `both` (na `SX1262`, `LR1121`, `SX1276`).
 
 ## 12. Radio jest aktywne, ale nie ma linii `Have data`
 
 Jeśli w logu płytki nie ma linii:
 
 ```text
-Have data / odebrano dane (...)
+Have data (...)
 ```
 
-płytka nic nie słyszy. Wtedy MQTT i dodatek nie mają znaczenia: problem jest w płytce, jej
+(z `log_language: pl`: `Odebrano dane (...)`) płytka nic nie słyszy. Wtedy MQTT i dodatek nie mają znaczenia: problem jest w płytce, jej
 pliku albo antenie.
 
 Najpierw sprawdź, czy wkleiłeś plik przeznaczony dla swojej płytki. Plik od innej płytki może się
@@ -352,10 +349,11 @@ Kolejność sprawdzania:
    Log startowy mówi wprost, czy jest sterowana:
 
    ```text
-   RF switch gate / bramka przelacznika RF: driven high (rf_sw_pin) / sterowana
+   RF switch gate: driven high (rf_sw_pin)
    ```
 
-   `not configured / nieskonfigurowana` na płytce, która tego wymaga, jest odpowiedzią.
+   (z `log_language: pl`: `Bramka przelacznika RF: sterowana stanem wysokim (rf_sw_pin)`).
+   `not configured` (`nieskonfigurowana`) na płytce, która tego wymaga, jest odpowiedzią.
 
 2. **Nie steruj tego wyprowadzenia z YAML-a akcją `on_boot`.** Konstrukcja poniżej przechodzi walidację, kompiluje się, nie generuje ostrzeżenia i **nie działa** — priorytet 900 trafia w ten sam etap inicjalizacji co sam komponent `gpio output`, więc zapis wykonuje się, zanim wyprowadzenie stanie się wyjściem:
 
@@ -405,14 +403,18 @@ Problem z MQTT to problem z przesyłaniem, nie z radiem.
 
 Jeśli broker jest wyłączony, hasło jest złe, zdalny broker jest nieosiągalny albo nie udaje się
 połączenie szyfrowane (TLS), ESPHome wypisuje błędy MQTT. Płytka i tak dalej słucha radia i zapisuje
-usłyszane wiadomości w logu.
+usłyszane wiadomości w logu (linie `Have data`).
 
-Tak to wygląda w logu:
+Domyślnie wiadomości z czasu przerwy **przepadają**. Po powrocie MQTT płytka zgłasza, ile ich było:
 
 ```text
-Have data / odebrano dane (...)
-MQTT unavailable / MQTT niedostepny: skip telegram publish ... radio reception continues
+MQTT back after 42 s - 18 frame(s) not published (mqtt_buffer_size: 0)
 ```
+
+(z `log_language: pl`: `MQTT wrocil po 42 s - 18 ramek nieopublikowanych (mqtt_buffer_size: 0)`)
+
+Żeby przechować je w pamięci i wysłać po powrocie MQTT, ustaw `mqtt_buffer_size`
+([bufor MQTT](BUFFER_QOS_TIMESTAMP_PL.md#1-bufor-ram-mqtt_buffer_size)).
 
 TLS, certyfikaty i adres zdalnego brokera ustawia się w zwykłej sekcji `mqtt:` ESPHome, nie
 w `wmbus_radio`.

@@ -197,7 +197,7 @@ This gives you:
 - an overall reception summary,
 - a summary of the last 15 minutes,
 - statistics for the meters in `highlight_meters`,
-- hints on what to improve in reception (if this mode sends them).
+- hints on what to improve in reception.
 
 Turn on `debug` and `dev` only for short tests. Day to day they are not needed, and they send much
 more data.

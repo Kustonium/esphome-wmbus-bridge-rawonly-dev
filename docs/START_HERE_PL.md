@@ -196,7 +196,7 @@ To daje:
 - zbiorcze podsumowanie odbioru,
 - podsumowanie z ostatnich 15 minut,
 - statystyki dla liczników z `highlight_meters`,
-- podpowiedzi, co poprawić w odbiorze (jeśli ten tryb je wysyła).
+- podpowiedzi, co poprawić w odbiorze.
 
 `debug` i `dev` włączaj tylko na krótkie testy. Na co dzień nie są potrzebne, a wysyłają dużo
 więcej danych.

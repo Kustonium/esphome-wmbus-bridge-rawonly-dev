@@ -41,7 +41,7 @@ Causes, most common first:
 
 1. **The meter sends in C1 mode and the board listens to T1 only.** True for some meters, e.g. some
    Techem. In the board YAML change `listen_mode: t1` to `listen_mode: both` and **Install** again.
-   `both` costs T1 reception a little ([§7](#7-both-works-but-t1-got-much-worse-advanced)).
+   On `SX1262`, `LR1121` and `SX1276`, `both` no longer costs T1 reception ([§7](#7-both-works-but-t1-got-much-worse-advanced)).
 2. **The signal is too weak**, usually a basement or several floors of concrete in the way. Put the
    antenna higher, away from cables, and move it a few centimetres at a time ([§19](#19-a-weak-meter-comes-and-goes-or-one-board-hears-it-and-another-does-not)). If that
    is not enough, a second board closer to the meter: [ESP-NOW bridge](../examples/repeater-espnow/README.md).
@@ -175,18 +175,15 @@ meter, and whether it is worse in the daytime than at night.
 
 ## 7. `both` works, but T1 got much worse (advanced)
 
-That is expected in many real environments.
+Since the sync-word fix (2026-09-30) `both` has no measurable T1 cost on `SX1262`, `LR1121` and
+`SX1276` ([choosing a radio chip](CHIP_SELECTION.md)). Older results in which `both` clearly hurt
+T1 came from a bug that this fix removed.
 
-Why:
+If T1 is still worse in `both`:
 
-- `both` adds switching overhead even when actual C1 traffic is low,
-- the cost is especially painful on `SX1276`.
-
-What to do:
-
-- first compare with `listen_mode: t1`,
-- if you need reliable mixed mode, use two devices,
-- on one device, prefer `SX1262` over `SX1276`.
+- check that the board runs current firmware,
+- compare with `listen_mode: t1` over the same hours and the same kind of day,
+- on `CC1101` the cost of `both` has not been re-measured since the fix.
 
 ## 8. Which `sx1276_busy_ether_mode` should I use? (advanced)
 
@@ -273,17 +270,17 @@ keys.
 - use `SX1262` if reliability matters,
 - use `SX1276` only when the environment is easier or the traffic is slower,
 - do not trust `summary` alone,
-- for mixed T1/C1 environments, two dedicated devices beat one `both` setup.
+- with T1 and C1 meters, one device in `both` is enough (on `SX1262`, `LR1121`, `SX1276`).
 
 ## 12. Radio is active, but there are no `Have data` lines
 
 If the board log has no line:
 
 ```text
-Have data / odebrano dane (...)
+Have data (...)
 ```
 
-the board hears nothing. Then MQTT and the add-on do not matter: the problem is in the board,
+(with `log_language: pl`: `Odebrano dane (...)`) the board hears nothing. Then MQTT and the add-on do not matter: the problem is in the board,
 its file or the antenna.
 
 First check that you pasted the file meant for your board. A file for another board can flash
@@ -351,7 +348,7 @@ Check in this order:
    The boot log states whether it is driven:
 
    ```text
-   RF switch gate / bramka przelacznika RF: driven high (rf_sw_pin) / sterowana
+   RF switch gate: driven high (rf_sw_pin)
    ```
 
    `not configured` on a board that needs it is your answer.
@@ -403,14 +400,17 @@ A problem with MQTT is a problem with sending, not with the radio.
 
 If the broker is off, the password is wrong, the remote broker is unreachable or the encrypted
 connection (TLS) fails, ESPHome logs MQTT errors. The board still keeps listening to the radio and
-writes the messages it hears to the log.
+writes the messages it hears to the log (`Have data` lines).
 
-This is how it looks in the log:
+By default the messages from the outage are **lost**. When MQTT comes back, the board reports how
+many:
 
 ```text
-Have data / odebrano dane (...)
-MQTT unavailable / MQTT niedostepny: skip telegram publish ... radio reception continues
+MQTT back after 42 s - 18 frame(s) not published (mqtt_buffer_size: 0)
 ```
+
+To keep them in memory and send them once MQTT is back, set `mqtt_buffer_size`
+([MQTT buffer](BUFFER_QOS_TIMESTAMP.md#1-ram-buffer-mqtt_buffer_size)).
 
 TLS, certificates and the remote broker address are set in ESPHome's ordinary `mqtt:` section, not
 in `wmbus_radio`.

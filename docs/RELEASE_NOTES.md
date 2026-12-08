@@ -2,6 +2,18 @@
 
 [Polska wersja](RELEASE_NOTES_PL.md)
 
+## Docs checked against the current code
+
+- **`both` costs nothing on T1 any more**, but [troubleshooting](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/TROUBLESHOOTING.md) still recommended two separate receivers and said `both` hurts T1. That came from a bug fixed on 2026-09-30; the text now says so, and the old `both` part of [benchmarks](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/BENCHMARKS.md) is marked out of date.
+- **MQTT outage:** troubleshooting quoted a log line that does not exist. By default (`mqtt_buffer_size: 0`) messages from the outage are lost and the board reports how many when MQTT is back; the text now says this and points to the buffer.
+- **Log lines** were shown as "English / Polish" in one line; the board writes one language, chosen by `log_language`.
+- **[Configuration reference](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/CONFIG_REFERENCE_MINIMAL.md):** four SX1262 bench options were not described anywhere (`sx1262_stream_poll_ms`, `sx1262_stream_quiet_ms`, `sx1262_force_long_stream`, `sx1262_regulator`); `busy_pin` is enforced on LR1121 only.
+- **[Diagnostics](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/DIAGNOSTIC.md):** what each `diagnostic_mode` sends now matches the code (suggestions from `normal`, `debug` events limited to `highlight_meters`).
+- Links from diagnostics to troubleshooting sections were broken after the "advanced" labels; fixed.
+- **LR1121:** without `lr1121_allow_experimental` the build error said the driver had never run on hardware. It now says it runs on one board model in one home.
+
+---
+
 ## Docs: the beginner path in plain words
 
 - **[Quick start](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/QUICKSTART.md), [start here](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/START_HERE.md) and the beginner sections of [troubleshooting](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/TROUBLESHOOTING.md)** rewritten sentence by sentence: jargon replaced or explained on first use (driver, MQTT, broker, RSSI), shorter sentences, what to do before why. Diagnostics details stay, labelled for those who read them. Same facts, same headings; the advanced troubleshooting sections are unchanged.
@@ -37,7 +49,7 @@ No code change.
 
 - **[DIAGNOSTIC.md](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/DIAGNOSTIC.md#hint_code-what-the-board-thinks-is-wrong): a table of all 21 `hint_code` values** the board can put in `summary` and in the `DIAG hint:` log line, in the order the firmware checks them: the condition and thresholds taken from the code, what it usually means, what to do, and on which chip and mode it can appear. Until now only `NO_DATA`, `RX_NO_MATCH`, `SIGNAL_TOO_STRONG` and `RX_READ_FAILURES` were described.
 - **[DIAGNOSTICS_QUICK_REFERENCE.md](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/DIAGNOSTICS_QUICK_REFERENCE.md):** the same codes, one line each.
-- **[TROUBLESHOOTING.md](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/TROUBLESHOOTING.md#20-suddenly-almost-every-c1-frame-fails-crc-on-every-meter-at-once), new scenario 20:** suddenly every C1 frame fails CRC on all meters at once (`C1_INTERFERENCE_OR_RX`).
+- **[TROUBLESHOOTING.md](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/TROUBLESHOOTING.md#20-suddenly-almost-every-c1-frame-fails-crc-on-every-meter-at-once-advanced), new scenario 20:** suddenly every C1 frame fails CRC on all meters at once (`C1_INTERFERENCE_OR_RX`).
 - **[CONTRIBUTING.md](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/CONTRIBUTING.md#changing-how-the-radio-receives):** two more rules for measuring a receive change: swap boards or antennas in A-B-B-A blocks, and fix the threshold for "no difference" before measuring.
 
 No code change.
