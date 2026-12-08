@@ -157,20 +157,21 @@ Co sprawdzić:
 
 ## 6. Dużo `truncated`
 
-To zwykle znaczy, że końcówka ramki nie jest doczytywana czysto.
+Wiadomość od licznika dochodzi niepełna: płytka gubi jej końcówkę. Najczęściej dotyczy liczników,
+które wysyłają długie wiadomości, na przykład liczników prądu trójfazowego.
 
-Możliwe przyczyny:
+Jeśli masz płytkę z SX1262, a dotyczy to jednego długiego licznika, ustaw w pliku
+`long_gfsk_packets: true` (więcej w [szybkim starcie](QUICKSTART_PL.md#nie-działa)).
 
-- kolizje pod koniec ramki,
-- presja FIFO / RX,
-- słaba końcówka sygnału,
-- duża presja czasowa w gęstym środowisku.
+Inne możliwe przyczyny:
 
-Co sprawdzić:
+- inny nadajnik zagłusza końcówkę wiadomości,
+- płytka nie nadąża przy bardzo wielu licznikach naraz,
+- sygnał słabnie pod koniec wiadomości.
 
-- eventy `truncated` z polami `want`, `got`, `raw_got`,
-- czy problem dotyczy konkretnego dużego / częstego licznika,
-- czy problem nasila się w dzień.
+Dla czytających diagnostykę: zdarzenia `truncated` mają pola `want` (ile bajtów miało przyjść),
+`got` i `raw_got` (ile przyszło). Sprawdź, czy dotyczy to jednego dużego albo częstego licznika
+i czy w dzień jest gorzej niż w nocy.
 
 ## 7. `both` działa, ale T1 zrobiło się dużo gorsze (zaawansowane)
 
@@ -241,29 +242,32 @@ sx1276_busy_ether_mode: adaptive
 
 ## 10. Tryb S1 nic nie odbiera
 
-Najpierw sprawdź założenie: `listen_mode: s1` to dedykowany profil RF tylko dla S1. Nie jest częścią `both`.
+Najpierw sprawdź, czy płytka słucha S1: w pliku musi być `listen_mode: s1`. S1 to osobny tryb
+i `both` go nie obejmuje.
 
-Domyślne częstotliwości:
+Częstotliwość ustawia się sama według trybu:
 
-- `t1`, `c1`, `both` -> `868.950 MHz`
-- `s1` -> `868.300 MHz`
+- `t1`, `c1`, `both`: `868.950 MHz`
+- `s1`: `868.300 MHz`
 
-Jeżeli testujesz urządzenia, które mogą używać przesuniętej częstotliwości S-mode, nadpisz ją jawnie:
+Niektóre urządzenia S1 nadają na nieco innej częstotliwości. Wtedy wpisz ją ręcznie:
 
 ```yaml
 listen_mode: s1
 frequency: 868.36
 ```
 
-Jeżeli poprawne telegramy S1 zostaną odebrane, trafią do MQTT tak samo jak telegramy T1/C1. Jeśli nie pojawia się nic, prawdopodobne przyczyny to:
+Poprawnie odebrana wiadomość S1 trafia do MQTT tak samo jak T1 i C1. Jeśli nie przychodzi nic,
+możliwe przyczyny to:
 
-- urządzenie nie nadaje standardowego pasywnego S1,
-- urządzenie używa systemu zamkniętego albo odpytywanego,
-- rzeczywista częstotliwość jest inna,
-- urządzenie nadaje bardzo rzadko,
-- antena albo lokalizacja są słabe.
+- urządzenie nie nadaje samo z siebie w zwykłym S1,
+- urządzenie działa w zamkniętym systemie albo odpowiada tylko na zapytanie,
+- nadaje na innej częstotliwości,
+- nadaje bardzo rzadko,
+- antena jest słaba albo stoi w złym miejscu.
 
-Nie debuguj driverów liczników ani kluczy AES, dopóki ESP nie publikuje poprawnych telegramów do MQTT.
+Dopóki płytka nie wysyła do MQTT żadnych wiadomości S1, nie szukaj problemu w driverach ani
+kluczach AES.
 
 ## 11. Najkrótsza ścieżka decyzji (zaawansowane)
 
@@ -274,25 +278,28 @@ Nie debuguj driverów liczników ani kluczy AES, dopóki ESP nie publikuje popra
 
 ## 12. Radio jest aktywne, ale nie ma linii `Have data`
 
-Nie zaczynaj od MQTT ani backendu.
-
-Najpierw sprawdź, czy ESP lokalnie widzi jakiekolwiek ramki radiowe:
+Jeśli w logu płytki nie ma linii:
 
 ```text
 Have data / odebrano dane (...)
 ```
 
-Jeżeli tej linii nie ma, problem nadal jest w warstwie RF / konfiguracji płytki.
+płytka nic nie słyszy. Wtedy MQTT i dodatek nie mają znaczenia: problem jest w płytce, jej
+pliku albo antenie.
 
-Dla `SX1262` przeczytaj raport sanity w logu startowym. Na płytkach z TCXO, takich jak Heltec WiFi LoRa 32 V4, brak:
+Najpierw sprawdź, czy wkleiłeś plik przeznaczony dla swojej płytki. Plik od innej płytki może się
+wgrać i uruchomić, a płytka mimo to będzie głucha.
+
+Płytki z SX1262: zaraz po starcie płytka wypisuje w logu, co sprawdziła; przeczytaj to. Na
+płytkach z oscylatorem TCXO, takich jak Heltec WiFi LoRa 32 V4, bez:
 
 ```yaml
 has_tcxo: true
 ```
 
-może nadal pozwolić na inicjalizację radia i wypisanie `Radio active`, ale RX może być całkowicie martwy.
+radio uruchamia się i wypisuje `Radio active`, ale może nic nie słyszeć.
 
-Sprawdź też opcje sprzętowe płytki:
+Sprawdź też ustawienia sprzętowe płytki:
 
 ```yaml
 dio2_rf_switch: true
@@ -300,21 +307,27 @@ long_gfsk_packets: true
 rx_gain: boosted
 ```
 
-Dla płytek z zewnętrznym FEM sprawdź również piny `fem_*`, a dla modułów bramkujących tor antenowy — `rf_sw_pin` (patrz sekcja 13). `dio2_rf_switch` odpowiada wyłącznie za kierunek TX/RX i nie zastępuje tej bramki.
+Płytki z dodatkowym wzmacniaczem (Heltec V4) potrzebują pinów `fem_*`. Moduły z bramką toru
+antenowego (XIAO ESP32-S3 + Wio-SX1262) potrzebują `rf_sw_pin` (patrz sekcja 13).
+`dio2_rf_switch` tylko przełącza nadawanie i odbiór; tej bramki nie zastępuje.
 
-Dla `SX1276` zwykłe płytki nie wymagają `tcxo_pin`. Warianty TCXO, na przykład LILYGO T3 V3.0 TCXO OLED LoRa32, wymagają jawnego pinu TCXO enable:
+Płytki z SX1276: zwykłe nie potrzebują `tcxo_pin`. Wersje z TCXO, na przykład LILYGO T3 V3.0
+TCXO OLED LoRa32, potrzebują go:
 
 ```yaml
 tcxo_pin: GPIO12
 ```
 
-Komponent nie wykrywa okablowania płytki. Sprawdź schemat albo dokumentację producenta.
+Płytka sama nie rozpozna, jak jest połączona. Jeśli piszesz plik sam, sprawdź schemat albo
+dokumentację producenta.
 
 ## 13. Ramki są, ale mało — i wszystkie RSSI w wąskim paśmie
 
-Ten objaw jest podstępny, bo nic nie wygląda na zepsute. Ramki się dekodują, `dropped` jest niski, `DIAG hint` raportuje `GOOD`. Tylko liczników jest kilka zamiast kilkudziesięciu.
+Ten objaw jest podstępny, bo nic nie wygląda na zepsute. Wiadomości przychodzą poprawne, diagnostyka
+mówi `GOOD`. Tylko liczników jest kilka zamiast kilkudziesięciu.
 
-Rozstrzyga **rozkład RSSI, a nie liczba ramek**.
+Rozstrzyga **siła sygnału (RSSI) usłyszanych liczników, a nie ich liczba**. RSSI podaje się
+w dBm: im bliżej zera, tym silniej, −60 to bardzo mocny sygnał, −100 bardzo słaby.
 
 Zbierz kilkanaście minut i porównaj najsilniejszy odczyt z najsłabszym:
 
@@ -323,7 +336,10 @@ Zbierz kilkanaście minut i porównaj najsilniejszy odczyt z najsłabszym:
 -58, -64, -71, -76, -80, -87 dBm      → rozrzut 29 dB, zdrowy tor
 ```
 
-Czułość SX1262 przy 100 kbps to rząd -105 dBm. Wąski pas przyklejony do progu **nie** oznacza, że w okolicy jest mało liczników — gdyby tak było, wartości byłyby rozproszone. Oznacza, że słychać wyłącznie to, co ledwo przekracza granicę, a wszystko poniżej znika bez śladu. To jest odcisk palca odbiornika obciętego czułością.
+SX1262 słyszy sygnały do około −105 dBm. Jeśli wszystkie odczyty są blisko siebie i tuż nad tą
+granicą, **nie** znaczy to, że w okolicy jest mało liczników: wtedy sygnały byłyby różne, mocne
+i słabe. Znaczy to, że płytka słyszy dużo gorzej, niż powinna. Słychać tylko liczniki, które
+ledwo przechodzą, a cała reszta znika bez śladu.
 
 Kolejność sprawdzania:
 
@@ -356,15 +372,22 @@ Kolejność sprawdzania:
 
 3. **Piny FEM**, jeśli płytka ma zewnętrzny front-end (Heltec V4: `fem_ctrl_pin`, `fem_en_pin`, `fem_pa_pin`).
 
-4. **Antena** — złącze, pigtail, pasmo. Sprawdzaj po powyższych, nie przed.
+4. **Antena**: złącze, przewód do anteny, czy antena jest na 868 MHz. Sprawdzaj ją po punktach
+   wyżej, nie przed.
 
-Miarą kontrolną po naprawie jest `meter_window.win_avg_interval_s` dla znanego licznika: równy rzeczywistemu interwałowi nadawania oznacza, że nie gubisz transmisji (patrz sekcja 3).
+Po naprawie: liczników w widoku **Odbierane** w dodatku powinno być wyraźnie więcej, a ich
+sygnały powinny się różnić. Dla czytających diagnostykę: `meter_window.win_avg_interval_s` znanego
+licznika równy jego rzeczywistemu odstępowi nadawania znaczy, że płytka nie gubi wiadomości
+(sekcja 3).
 
 ## 14. `task stack overflow` w logach (XIAO i podobne płytki)
 
-Objaw: w logu serial pojawia się panic / komunikat FreeRTOS w stylu `Task stack overflow`, zwykle po włączeniu cięższej diagnostyki albo po aktualizacji do buildu z większą liczbą liczników.
+Objaw: płytka się restartuje, a w logu przez USB widać komunikat w stylu `Task stack overflow`.
+Zwykle zaczyna się po włączeniu bogatszej diagnostyki albo po aktualizacji.
 
-Odbiornik `wmbus_radio` działa we własnym tasku RTOS (oddzielnym od głównej pętli ESPHome), więc `loop_task_stack_size` z ESPHome nie ma na niego wpływu. Mniejsze płytki — w szczególności XIAO ESP32-S3 — potrafią działać bez problemu na starszych buildach i przepełnić ten stos po przejściu na nowszy build z większą liczbą diagnostyk.
+Odbiór radia działa w osobnym zadaniu, które ma własną, małą pamięć roboczą (stos). Ustawienie
+`loop_task_stack_size` z ESPHome jej nie zmienia. Na mniejszych płytkach, zwłaszcza XIAO ESP32-S3,
+starsza wersja mogła się mieścić, a nowsza, z większą diagnostyką, już nie.
 
 Opcja YAML:
 
@@ -373,60 +396,64 @@ wmbus_radio:
   receiver_task_stack_size: 4096
 ```
 
-Domyślnie `3072` bajty. Dozwolony zakres `2048..16384`. Jeśli widzisz stack overflow na XIAO lub innej małej płytce, spróbuj kolejno `4096`, `6144`, `8192` — zwiększaj tylko tyle, ile faktycznie potrzebne.
+Domyślnie `3072` bajty, dozwolone od `2048` do `16384`. Próbuj po kolei `4096`, `6144`, `8192`
+i zatrzymaj się na pierwszej wartości, przy której restarty ustają.
 
 ## 15. MQTT leży, ale radio powinno dalej działać
 
-Problemy MQTT są problemami transportu, a nie dowodem awarii RF.
+Problem z MQTT to problem z przesyłaniem, nie z radiem.
 
-Jeżeli broker jest niedostępny, hasło jest złe, zdalny broker jest nieosiągalny albo negocjacja TLS się nie powiedzie, klient MQTT ESPHome może wypisywać błędy. `wmbus_radio` powinien nadal odbierać radio i logować ramki lokalnie.
+Jeśli broker jest wyłączony, hasło jest złe, zdalny broker jest nieosiągalny albo nie udaje się
+połączenie szyfrowane (TLS), ESPHome wypisuje błędy MQTT. Płytka i tak dalej słucha radia i zapisuje
+usłyszane wiadomości w logu.
 
-Oczekiwane zachowanie:
+Tak to wygląda w logu:
 
 ```text
 Have data / odebrano dane (...)
 MQTT unavailable / MQTT niedostepny: skip telegram publish ... radio reception continues
 ```
 
-TLS, certyfikaty, fingerprinty i szczegóły zdalnego brokera należą do standardowej sekcji `mqtt:` ESPHome. Nie konfiguruje się ich w `wmbus_radio`.
+TLS, certyfikaty i adres zdalnego brokera ustawia się w zwykłej sekcji `mqtt:` ESPHome, nie
+w `wmbus_radio`.
 
-Jeżeli lokalne linie `Have data` są widoczne, ale backend nic nie odbiera, najpierw debuguj MQTT. Jeżeli nie ma linii `Have data`, najpierw debuguj radio i konfigurację płytki.
+Są linie `Have data`, a dodatek nic nie dostaje: szukaj problemu w MQTT (dane w Secrets, czy
+Mosquitto działa). Nie ma linii `Have data`: szukaj w płytce ([sekcja 12](#12-radio-jest-aktywne-ale-nie-ma-linii-have-data)).
 
 ## 16. Płytka LR1121 wygląda na martwą albo S1 jest gorsze, niż powinno
 
 Trzy usterki na tej płytce dają ciszę bez żadnego błędu, więc sprawdź je, zanim
 zaczniesz podejrzewać sterownik:
 
-- **Złe gniazdo u.FL.** Płytka Waveshare HF ma ich kilka: front end WiFi ESP32,
-  port 2,4 GHz LR1121 i tor sub-GHz przez przełącznik RF. Tylko ten ostatni
-  odbiera wM-Bus.
-- **Brak logu na konsoli.** Na płytce nie ma mostka USB-UART — USB-C idzie wprost
-  do natywnych pinów USB ESP32-S3. `logger:` wymaga
-  `hardware_uart: USB_SERIAL_JTAG`.
-- **`tcxo_voltage: 1.8v`.** Układ zgłasza wtedy `HF_XOSC_START` i nie dochodzi do
-  odbioru. Użyj `3.0v` — ta wartość jest zmierzona na tej płytce.
+- **Antena w złym gnieździe.** Płytka Waveshare HF ma kilka małych gniazd antenowych (u.FL): dla
+  WiFi, dla pasma 2,4 GHz radia LR1121 i dla pasma poniżej 1 GHz. Liczniki słychać tylko na tym
+  ostatnim.
+- **Pusty log przez USB.** Gniazdo USB-C jest podłączone wprost do ESP32-S3, bez dodatkowego
+  układu. Żeby log działał, w pliku musi być `logger:` z `hardware_uart: USB_SERIAL_JTAG`.
+- **`tcxo_voltage: 1.8v`.** Radio zgłasza wtedy błąd `HF_XOSC_START` i nic nie odbiera. Ustaw
+  `3.0v`; tę wartość zmierzono na tej płytce.
 
-Sam `HF_XOSC_START` w logu startowym **nie jest** usterką. Zatrzaskuje się przy
-wejściu w `STDBY_XOSC`; jeżeli linie kalibracji po nim pokazują
-`XOSC=0x0020 IMAGE=0x0000 ALL=0x0000`, radio jest sprawne i sterownik to napisze.
+Samo `HF_XOSC_START` w logu startowym **nie jest** usterką: zwykle pojawia się przy starcie.
+Jeśli zaraz po nim jest linia `XOSC=0x0020 IMAGE=0x0000 ALL=0x0000`, radio jest sprawne, a płytka
+sama to napisze.
 
-Ramki przychodzą, ale są ucięte: podnieś `payload_length` — ramki NES mają 245
-bajtów surowych, więc wartością roboczą jest `255`.
+Wiadomości przychodzą, ale ucięte: ustaw `payload_length: 255`. Liczniki NES wysyłają 245 bajtów,
+a mniejsza wartość je obcina.
 
-Przy S1: na czystym sygnale `LR1121`, `SX1276` i `SX1262` mieszczą się w ok. 1 dB,
-więc słaby odbiór S1 to głównie antena i jej miejsce. Na prawdziwych licznikach
-`SX1276` nadal łapie więcej, bo toleruje nadajniki odbiegające od normy; `CC1101`
-jest o ok. 5 dB słabszy. Patrz [`CHIP_SELECTION_PL.md`](CHIP_SELECTION_PL.md#s1-to-osobne-pytanie).
+Przy S1: na czystym sygnale testowym `LR1121`, `SX1276` i `SX1262` słyszą prawie tak samo (różnica
+około 1 dB), więc słaby odbiór S1 to głównie antena i jej miejsce. Na prawdziwych licznikach
+`SX1276` łapie więcej, bo lepiej znosi nadajniki odbiegające od normy. `CC1101` słyszy słabiej,
+o około 5 dB. Patrz [`CHIP_SELECTION_PL.md`](CHIP_SELECTION_PL.md#s1-to-osobne-pytanie).
 
 ## 17. Płytka restartuje się co 15 minut
 
-Objaw: odbiór działa, po czym cyklicznie ustaje i rusza od nowa. Czas pracy nigdy
-nie przekracza kwadransa, a liczniki zerowane przy starcie pokazują absurdy.
+Objaw: odbiór działa, po czym co kwadrans się urywa i rusza od nowa. Czas pracy płytki nigdy nie
+przekracza 15 minut, a statystyki liczone od startu wyglądają dziwnie.
 
-Przyczyna, jeśli YAML ma samo `api:`, a płytka publikuje przez MQTT: ESPHome
-przyjmuje domyślnie `api.reboot_timeout: 15min`, a ten licznik restartuje
-urządzenie, gdy nie jest podłączony żaden *klient* Native API. Samodzielny
-odbiornik MQTT zwykle takiego klienta nie ma, więc restartuje się w kółko.
+Przyczyna, jeśli w pliku jest samo `api:`, a płytka wysyła przez MQTT: ESPHome domyślnie
+restartuje płytkę, jeśli przez 15 minut nie połączy się z nią Home Assistant przez API ESPHome
+(`api.reboot_timeout: 15min`). Płytka wysyłająca przez MQTT zwykle nie ma takiego połączenia, więc
+restartuje się w kółko.
 
 Poprawka — każdy przykład w tym repo już ją zawiera:
 
@@ -435,10 +462,10 @@ api:
   reboot_timeout: 0s
 ```
 
-`api:` zostaje, więc Native API i `time: platform: homeassistant` nadal działają;
-wyłączony jest wyłącznie watchdog.
+`api:` zostaje, więc API ESPHome i `time: platform: homeassistant` nadal działają; wyłączony jest
+tylko ten automatyczny restart.
 
-Jak to potwierdzić, zamiast zakładać: przy włączonym temacie metadanych odczytaj
+Dla czytających diagnostykę, jak to potwierdzić: przy włączonym temacie metadanych odczytaj
 `boot_id` i `seq` z `wmbus/<topic_name>/rx`. Restartująca się płytka pokazuje nowy
 `boot_id` mniej więcej co 900 s; zdrowa trzyma jeden `boot_id`, a `seq` rośnie
 przez granice 15 i 30 minut. Zmierzone tutaj 2026-08-20/21: 51 różnych `boot_id`
@@ -450,19 +477,17 @@ go przy okazji tej poprawki.
 ## 18. Dodatek pisze „brak znacznika czasu", chociaż płytka ma `time:` w YAML
 
 Objaw: panel diagnostyczny dodatku pokazuje **`Zegar ESP: brak znacznika czasu`**
-dla płytki, w której YAML wyraźnie widać blok `time:`, więc firmware „ma
-zegar wkompilowany". Panel nie kłamie — liczy ramki, w których było pole
-`received_at`, a ta płytka publikuje `/rx` bez niego.
+dla płytki, która ma w pliku blok `time:`. Panel mówi prawdę: liczy wiadomości z polem
+`received_at` (godziną odbioru), a ta płytka wysyła je bez niego.
 
-Przyczyna jest niemal zawsze ta sama: YAML używa `time: - platform:
-homeassistant` **samotnie**, a Native API nie jest połączone. Ta platforma
-bierze czas z HA po API, więc jeśli integracja ESPHome nie sparowała
-urządzenia (albo API padło), zegar systemowy zostaje na epoce. Firmware
-odmawia stemplowania ramek datą starszą niż 2020-09-13 — stempel „1970"
-jest gorszy niż brak stempla, więc pole jest pomijane w całości.
+Przyczyna jest prawie zawsze ta sama: plik ma **tylko** `time: - platform: homeassistant`, a płytka
+nie jest połączona z Home Assistant przez API ESPHome. Ta platforma bierze godzinę z Home Assistant
+właśnie przez to połączenie. Jeśli płytka nie jest dodana w integracji ESPHome (albo połączenie
+padło), zegar płytki stoi na 1970 roku. Płytka nie dopisuje godziny starszej niż 13.09.2020, bo
+data „1970” jest gorsza niż żadna, więc pole znika w całości.
 
-Rozwiązanie: dopisz SNTP jako pierwszy, HA time jako fallback. SNTP działa
-z samego WiFi, niezależnie od tego, czy HA widzi płytkę.
+Rozwiązanie: dopisz SNTP, czyli czas z internetu, jako pierwsze źródło, a czas z Home Assistant
+jako zapasowe. SNTP potrzebuje tylko WiFi, niezależnie od tego, czy Home Assistant widzi płytkę.
 
 ```yaml
 time:
@@ -475,17 +500,17 @@ time:
     id: ha_time
 ```
 
-Po przebudowie i wgraniu przez jedną sesję dodatku będziesz widzieć
-**`Zegar ESP: częściowo stemplowane`**: radio zawsze startuje szybciej,
-niż NTP odpowie, więc kilka pierwszych ramek leci bez stempla i zostają
-w liczniku sesji, dopóki się nie zresetuje. Po restarcie dodatku (z SNTP
-już działającym na płytce) powinno być `zsynchronizowany`.
+Po wgraniu nowej wersji dodatek przez jakiś czas pokaże **`Zegar ESP: częściowo stemplowane`**.
+Radio startuje szybciej, niż przychodzi czas z internetu, więc kilka pierwszych wiadomości nie ma
+godziny, a dodatek pamięta je do swojego restartu. Po restarcie dodatku powinno być
+`zsynchronizowany`.
 
 ## 19. Słaby licznik raz jest, raz go nie ma, albo jedna płytka go słyszy, a druga nie
 
-Zanim obwinisz płytkę albo kupisz inną, przesuń antenę. Na 868 MHz fala ma
-34,5 cm; sygnał licznika dochodzi kilkoma drogami (ściany, stropy, sąsiednie
-budynki, okna) i te drogi wygaszają się co ~17 cm. Każdy licznik ma własny układ
+Zanim obwinisz płytkę albo kupisz inną, przesuń antenę. Sygnał licznika dochodzi kilkoma drogami
+naraz (odbity od ścian, stropów, sąsiednich budynków, przez okna). W niektórych miejscach te drogi
+się wzmacniają, w innych wygaszają, a takie miejsca wypadają co około 17 cm (połowa fali 868 MHz,
+która ma 34,5 cm). Każdy licznik ma własny układ
 takich miejsc, więc kilka centymetrów potrafi jeden licznik dodać, a inny zabrać.
 Odczuwają to tylko słabe liczniki: licznik z zapasem przebija się nawet w miejscu
 wygaszenia. Słaby to zwykle daleki, ale licznik kilka pięter niżej, za betonem,
@@ -497,9 +522,9 @@ grupę liczników, którą wcześniej słyszała codziennie.
 
 Co robić:
 
-- przesuwaj antenę o kilka centymetrów i przy każdym położeniu obserwuj
-  interesujący licznik przez kilka jego interwałów nadawania: najprościej w widoku
-  **Odbierane** w dodatku, dokładnie w `meter_window`;
+- przesuwaj antenę o kilka centymetrów i przy każdym położeniu obserwuj swój licznik tak długo,
+  żeby zdążył nadać kilka razy: najprościej w widoku **Odbierane** w dodatku, dokładnie
+  w `meter_window`;
 - trzymaj antenę z dala od kabli - zasilania, USB, Ethernetu - i raczej wyżej niż
   niżej;
 - jeśli dwie grupy liczników potrzebują różnych miejsc, dwa odbiorniki w dwóch
