@@ -67,15 +67,13 @@ taka sama. Przed zakupem albo podłączeniem trzeba wiedzieć trzy rzeczy:
    musi mieć pełne 3,3 V: przy zbyt niskim napięciu moduł gubił ustawienia. Płytka
    powtarza je już sama, ale lepiej nie dopuszczać do tego.
 3. **W pliku musi być `cc1101_allow_experimental: true`.** W gotowym pliku już jest. To potwierdzenie,
-   że wiesz, że obsługa CC1101 jest eksperymentalna: autor nie testował go na własnym stanowisku,
-   wszystko, co o nim wiadomo, pochodzi od użytkowników.
+   że wiesz, że obsługa CC1101 jest eksperymentalna.
 
-Czego się spodziewać: użytkownicy używają go z licznikami w trybie **T1**, ale nie ma porównania
-z innymi radiami, więc nie ma liczb do obiecania. Przy wielu licznikach nadających naraz radzi
-sobie gorzej niż pozostałe radia. Tryb S1 na CC1101 jest eksperymentalny i jeszcze niezmierzony.
-Jeśli podzielisz się wynikami w Discussions na GitHubie, bardzo pomożesz. Jeśli dopiero kupujesz
-sprzęt, najpierw przeczytaj [wybór układu radiowego](CHIP_SELECTION_PL.md). Jeśli CC1101 już masz,
-używaj go.
+Czego się spodziewać: CC1101 jest na stanowisku tego projektu i działa z licznikami w trybie **T1**.
+Przy wielu licznikach nadających naraz radzi sobie gorzej niż pozostałe radia, a liczniki S1 słyszy
+o około 5 dB słabiej (porównanie w [wyborze układu radiowego](CHIP_SELECTION_PL.md)). Jeśli dopiero
+kupujesz sprzęt, najpierw przeczytaj tamten dokument. Jeśli CC1101 już masz, używaj go. Wyniki
+z Twojej okolicy w Discussions na GitHubie też się przydadzą.
 
 ## 1. Broker MQTT
 

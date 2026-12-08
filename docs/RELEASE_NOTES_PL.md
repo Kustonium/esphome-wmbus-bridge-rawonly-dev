@@ -2,6 +2,15 @@
 
 [English version](RELEASE_NOTES.md)
 
+## Dokumentacja: ścieżka dla początkujących zwykłym językiem
+
+- **[Szybki start](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/QUICKSTART_PL.md), [od czego zacząć](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/START_HERE_PL.md) i sekcje [rozwiązywania problemów](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/TROUBLESHOOTING_PL.md) dla początkujących** przepisane zdanie po zdaniu: żargon zastąpiony albo objaśniony przy pierwszym użyciu (driver, MQTT, broker, RSSI), krótsze zdania, najpierw co zrobić, potem dlaczego. Szczegóły diagnostyki zostały, oznaczone dla tych, którzy ją czytają. Te same fakty i nagłówki; sekcje zaawansowane bez zmian.
+- **CC1101 w szybkim starcie:** tekst mówił, że układu nigdy nie testowano na stanowisku projektu i że S1 nie jest zmierzone. Oba zdania były nieaktualne; teraz zgadza się z [wyborem układu radiowego](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/CHIP_SELECTION_PL.md) (działa w T1, w S1 słyszy o około 5 dB słabiej).
+
+Bez zmian w kodzie.
+
+---
+
 ## Dokumentacja: szybki start i rozwiązywanie problemów sprawdzone oczami początkującego
 
 - **[Rozwiązywanie problemów](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/TROUBLESHOOTING_PL.md)** zaczyna się od tabeli „Zacznij od objawu” zwykłymi słowami, tabeli płytka → układ i nowej sekcji o najczęstszym pytaniu: jeden licznik nie pojawia się wcale, a inne są. Sekcje wymagające diagnostyki są oznaczone „zaawansowane”.

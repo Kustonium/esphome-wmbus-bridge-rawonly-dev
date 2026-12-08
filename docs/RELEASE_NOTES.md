@@ -2,6 +2,15 @@
 
 [Polska wersja](RELEASE_NOTES_PL.md)
 
+## Docs: the beginner path in plain words
+
+- **[Quick start](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/QUICKSTART.md), [start here](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/START_HERE.md) and the beginner sections of [troubleshooting](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/TROUBLESHOOTING.md)** rewritten sentence by sentence: jargon replaced or explained on first use (driver, MQTT, broker, RSSI), shorter sentences, what to do before why. Diagnostics details stay, labelled for those who read them. Same facts, same headings; the advanced troubleshooting sections are unchanged.
+- **CC1101 in the quick start:** it said the chip had never been tested on the project's bench and that S1 was not measured. Both were out of date; it now matches [choosing a radio chip](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/CHIP_SELECTION.md) (works in T1, about 5 dB weaker in S1).
+
+No code change.
+
+---
+
 ## Docs: quick start and troubleshooting checked with a beginner's eyes
 
 - **[Troubleshooting](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/TROUBLESHOOTING.md)** starts with a "Start from the symptom" table in plain words, a board-to-chip table, and a new section for the most common question: one meter never shows up while the others do. Sections that need the diagnostics are marked "advanced".
