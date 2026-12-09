@@ -2,6 +2,14 @@
 
 [Polska wersja](RELEASE_NOTES_PL.md)
 
+## Docs: the add-on builds a board's YAML
+
+- **[Quick start](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/QUICKSTART.md#3-the-board)** and the README now say that the Home Assistant add-on (1.6.33 or newer) builds the board YAML in its **BOARD YAML** tab, and, for a board that is not among the examples, the radio part to paste under the YAML of ESPHome's **+ New device**.
+
+No change to the firmware.
+
+---
+
 ## LilyGO T3 V3.0 TCXO example: radio CS pin
 
 - **[The T3 V3.0 TCXO example](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/tree/main/examples/SX1276/LilygoT3V3TCXO)** set `cs_pin: GPIO7`, a pin of the board's internal flash; ESPHome refused the configuration. It is now `GPIO18`, as on the T3 V3.0 schematic and in LilyGO's own code (LilyGO's wiki table still says 7). The other pins were checked against the schematic and are unchanged.

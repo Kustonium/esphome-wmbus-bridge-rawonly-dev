@@ -2,6 +2,14 @@
 
 [English version](RELEASE_NOTES.md)
 
+## Dokumentacja: dodatek buduje YAML płytki
+
+- **[Szybki start](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/QUICKSTART_PL.md#3-płytka)** i README mówią teraz, że dodatek do Home Assistant (1.6.33 lub nowszy) buduje YAML płytki w zakładce **YAML PŁYTKI**, a dla płytki spoza przykładów samą część radiową do wklejenia pod YAML z **+ New device** w ESPHome.
+
+Bez zmian w firmware.
+
+---
+
 ## Przykład LilyGO T3 V3.0 TCXO: pin CS radia
 
 - **[Przykład T3 V3.0 TCXO](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/tree/main/examples/SX1276/LilygoT3V3TCXO)** miał `cs_pin: GPIO7`, czyli pin wewnętrznej pamięci flash płytki; ESPHome odrzucał tę konfigurację. Teraz jest `GPIO18`, tak jak na schemacie T3 V3.0 i we własnym kodzie LilyGO (tabela na wiki LilyGO nadal podaje 7). Pozostałe piny sprawdzone ze schematem, bez zmian.
