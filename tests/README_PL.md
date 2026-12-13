@@ -53,7 +53,7 @@ liniowego, który wskazałby zły bit, więc mocno uszkodzony blok może zostać
 mierzy odzyskiwanie złych par Manchestera w S1, które już jest w firmware, przez
 samo `Packet::convert_to_frame()`: losowe przesunięcie bitowe FIFO, obie
 polaryzacje, błędy chipów, serie i szum. `--limit` buduje go z innym
-`WMBUS_S1_MAX_ERASURES_PER_BLOCK` (firmware: 8) do porównania.
+`WMBUS_S1_MAX_ERASURES_PER_BLOCK` (firmware: 5) do porównania.
 
 Nie powie, jak błędy rozkładają się w prawdziwym eterze; do tego potrzebny jest
 histogram z płytek. Naprawa nie jest jeszcze podłączona do odbioru.

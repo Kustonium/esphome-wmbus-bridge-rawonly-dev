@@ -21,7 +21,7 @@ using esphome::wmbus_radio::LinkMode;
 using esphome::wmbus_radio::Packet;
 
 #ifndef WMBUS_S1_MAX_ERASURES_PER_BLOCK
-#define WMBUS_S1_MAX_ERASURES_PER_BLOCK 8
+#define WMBUS_S1_MAX_ERASURES_PER_BLOCK 5
 #endif
 
 namespace {
@@ -154,10 +154,12 @@ double pct(uint64_t a, uint64_t b) { return b ? 100.0 * (double) a / (double) b 
 int main(int argc, char **argv) {
   uint64_t trials = 100000, seed = 20261213;
   bool quick = false;
+  const char *only = nullptr;  // run only models whose name contains this
   for (int i = 1; i < argc; i++) {
     if (!std::strcmp(argv[i], "--trials") && i + 1 < argc) trials = std::strtoull(argv[++i], nullptr, 10);
     else if (!std::strcmp(argv[i], "--seed") && i + 1 < argc) seed = std::strtoull(argv[++i], nullptr, 10);
     else if (!std::strcmp(argv[i], "--quick")) quick = true;
+    else if (!std::strcmp(argv[i], "--only") && i + 1 < argc) only = argv[++i];
   }
   if (quick) trials = 5000;
   rng.seed(seed);
@@ -179,13 +181,14 @@ int main(int argc, char **argv) {
   int failures = 0;
   std::vector<Tally> all;
   for (const Model &m : models) {
+    if (only && m.name.find(only) == std::string::npos) continue;
     Tally t = run(m, trials);
     all.push_back(t);
     std::printf("| %-22s | %6.2f%% | %8.2f%% | %7" PRIu64 " | %7" PRIu64 " |\n", m.name.c_str(), pct(t.plain, t.n),
                 pct(t.plain + t.recovered, t.n), t.wrong, t.wrong_clean);
     std::fflush(stdout);
   }
-  if (quick) {
+  if (quick && !only) {
     // An invalid pair in the L-field byte decodes as 0 and the length is then
     // wrong (about 8 bits in 560: ~0.7% of frames); everything else must come back.
     if (pct(all[0].plain + all[0].recovered, all[0].n) < 98.5) { std::fprintf(stderr, "FAIL: 1 chip recovered too rarely\n"); failures++; }

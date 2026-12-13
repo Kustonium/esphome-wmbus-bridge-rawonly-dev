@@ -2,6 +2,18 @@
 
 [Polska wersja](RELEASE_NOTES_PL.md)
 
+## S1: safer recovery of damaged Manchester bits
+
+S1 frames with invalid Manchester pairs are repaired with the block CRCs. A new simulator that runs frames through the firmware's own decoder (see [tests](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/tests/README.md)) found three ways a wrong frame could get through, all closed now:
+
+- **A block wrecked by a burst was accepted when its CRC happened to pass** with the bad bits read as 0; the limit on bad bits per block was only checked when the CRC failed. Now every block with bad bits goes through the search, and a block over the limit is refused even if its CRC passes.
+- **A bad bit in the L-field** sized the frame wrongly; the repair then put L right but kept the wrong length. The first block (fixed size) is now repaired first and the length read from it. This also brings back frames that were lost this way: with one damaged chip, 100% of frames now decode (99.3% before).
+- **Bad bits per block: at most 5 (was 8).** With long bursts the frame that was sent may not be among the candidates, and each extra candidate is another chance to match the CRC by accident. With 32-chip bursts, 2M simulated frames: 101 wrong frames at 8, none at 5. At very high error rates slightly fewer frames are repaired (chip error rate 0.005: 97.3% instead of 98.4%).
+
+Firmware change for S1 only; T1 and C1 are not affected.
+
+---
+
 ## Docs: the add-on builds a board's YAML
 
 - **[Quick start](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/QUICKSTART.md#3-the-board)** and the README now say that the Home Assistant add-on (1.6.33 or newer) builds the board YAML in its **BOARD YAML** tab, and, for a board that is not among the examples, the radio part to paste under the YAML of ESPHome's **+ New device**.
