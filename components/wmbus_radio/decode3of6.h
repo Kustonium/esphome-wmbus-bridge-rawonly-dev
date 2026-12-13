@@ -43,6 +43,16 @@ struct Repair3of6Options {
   uint8_t max_bad_symbols{3};     // invalid symbols per frame
   uint8_t max_bad_per_block{2};   // invalid symbols per CRC block
   uint16_t max_tries{256};        // candidate combinations per frame (CPU cap)
+  // Two invalid symbols closer than this (in symbols, anywhere in the frame)
+  // mark a burst. A burst also turns symbols into other VALID ones, which
+  // leaves the true word out of the candidates, and then a wrong combination
+  // can match a CRC by chance (about tries/65536 per block); such frames are
+  // not repaired. 0 = off. Simulator, 3M frames per cell: 24-chip bursts gave
+  // 6 wrong frames with the guard off, 4 at gap 2, 2 at gap 3, 0 at gap 4 (and
+  // 1 in another 1M run: a 24-chip burst can span five symbols). Gap 4 costs
+  // 2 pp at a chip error rate of 0.002 and 4-10 pp with 2-3 flipped chips.
+  // Kept at 4 until a histogram from the boards says how bursty real errors are.
+  uint8_t min_bad_gap{4};
 };
 
 enum class Repair3of6Outcome : uint8_t {
@@ -55,7 +65,7 @@ enum class Repair3of6Outcome : uint8_t {
   NO_CANDIDATE,       // an invalid symbol has no valid word one chip away
   TRIES_EXCEEDED,     // the combinations would exceed max_tries
   CRC_NO_MATCH,       // a block fails its CRC with every combination
-  CRC_AMBIGUOUS,      // a block passes its CRC with more than one combination
+  CRC_AMBIGUOUS, BAD_CLUSTERED,      // a block passes its CRC with more than one combination
 };
 
 struct Repair3of6Stats {
@@ -70,5 +80,17 @@ struct Repair3of6Stats {
 std::optional<std::vector<uint8_t>>
 repair3of6_format_a(const std::vector<uint8_t> &coded_data, size_t frame_len,
                     const Repair3of6Options &opts, Repair3of6Stats *stats = nullptr);
+
+// Same, but the frame length is taken from the L-field in the coded data, and
+// an invalid L-field symbol is repaired too: every candidate L (at most 16)
+// gives a frame length, the frame is repaired for each, and the result is kept
+// only if exactly one candidate L leads to a frame whose every block passes its
+// CRC (the first block covers the L-field). `coded_data` may run past the end
+// of the frame, as a receiver that does not know the length reads further.
+// The L-field symbols count towards max_bad_symbols and the first block's
+// max_bad_per_block. `l_field_repaired` is set when L itself was repaired.
+std::optional<std::vector<uint8_t>>
+repair3of6_format_a_auto(const std::vector<uint8_t> &coded_data, const Repair3of6Options &opts,
+                         Repair3of6Stats *stats = nullptr, bool *l_field_repaired = nullptr);
 } // namespace wmbus_radio
 } // namespace esphome
