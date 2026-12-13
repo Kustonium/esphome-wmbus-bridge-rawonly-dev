@@ -190,6 +190,16 @@ repair3of6_format_a(const std::vector<uint8_t> &coded_data, size_t frame_len,
     st.outcome = Repair3of6Outcome::TOO_MANY_BAD;
     return {};
   }
+  // Burst guard, across block boundaries too: a burst that straddles two
+  // blocks leaves one invalid symbol in each.
+  if (opts.min_bad_gap > 0) {
+    for (size_t k = 1; k < bad.size(); k++) {
+      if (bad[k] - bad[k - 1] < opts.min_bad_gap) {
+        st.outcome = Repair3of6Outcome::BAD_CLUSTERED;
+        return {};
+      }
+    }
+  }
 
   // Candidates per invalid symbol: valid code words one chip away.
   std::vector<std::vector<uint8_t>> cands(bad.size());
@@ -271,6 +281,203 @@ repair3of6_format_a(const std::vector<uint8_t> &coded_data, size_t frame_len,
 
   if (!bad.empty()) st.outcome = Repair3of6Outcome::REPAIRED;
   return frame;
+}
+
+namespace {
+
+static constexpr uint8_t ENCODE_3OF6[16] = {
+    0x16, 0x0D, 0x0E, 0x0B, 0x1C, 0x19, 0x1A, 0x13,
+    0x2C, 0x25, 0x26, 0x23, 0x34, 0x31, 0x32, 0x29,
+};
+
+static void put_symbol(std::vector<uint8_t> &coded, size_t i, uint8_t code) {
+  for (uint8_t b = 0; b < 6; b++) {
+    const size_t chip = i * 6 + b;
+    const uint8_t mask = (uint8_t) (0x80 >> (chip % 8));
+    if (code & (0x20 >> b))
+      coded[chip / 8] |= mask;
+    else
+      coded[chip / 8] &= (uint8_t) ~mask;
+  }
+}
+
+static size_t format_a_len_with_crc(uint8_t l) {
+  const size_t blocks = (l < 26) ? 2 : (size_t) ((l - 26) / 16 + 3);
+  return (size_t) l + 1 + 2 * blocks;
+}
+
+}  // namespace
+
+std::optional<std::vector<uint8_t>>
+repair3of6_format_a_auto(const std::vector<uint8_t> &coded_data, const Repair3of6Options &opts,
+                         Repair3of6Stats *stats, bool *l_field_repaired) {
+  Repair3of6Stats local;
+  Repair3of6Stats &st = stats != nullptr ? *stats : local;
+  st = {};
+  if (l_field_repaired != nullptr) *l_field_repaired = false;
+  if (coded_data.size() < 2) {
+    st.outcome = Repair3of6Outcome::TOO_SHORT;
+    return {};
+  }
+
+  // Candidates for the two L-field symbols (the symbol itself when valid).
+  uint8_t codes[2];
+  std::vector<uint8_t> cand[2];
+  uint8_t l_bad = 0;
+  for (int s = 0; s < 2; s++) {
+    codes[s] = symbol_at(coded_data, s);
+    if (LOOKUP_3OF6[codes[s]] != INVALID) {
+      cand[s].push_back(LOOKUP_3OF6[codes[s]]);
+      continue;
+    }
+    l_bad++;
+    for (uint8_t bit = 0; bit < 6; bit++) {
+      const uint8_t n = LOOKUP_3OF6[(uint8_t) (codes[s] ^ (1u << bit))];
+      if (n != INVALID) cand[s].push_back(n);
+    }
+    if (cand[s].empty()) {
+      st.outcome = Repair3of6Outcome::NO_CANDIDATE;
+      return {};
+    }
+  }
+
+  if (l_bad == 0) {
+    const uint8_t l = (uint8_t) (cand[0][0] << 4 | cand[1][0]);
+    return repair3of6_format_a(coded_data, format_a_len_with_crc(l), opts, &st);
+  }
+  if (l_bad > opts.max_bad_symbols || l_bad > opts.max_bad_per_block) {
+    st.outcome = Repair3of6Outcome::TOO_MANY_BAD;
+    return {};
+  }
+  if (opts.min_bad_gap > 0) {
+    // Same burst guard as in repair3of6_format_a(), with the L-field symbols
+    // in: they are repaired here, so that function no longer sees them.
+    const size_t last_l_bad = (LOOKUP_3OF6[codes[1]] == INVALID) ? 1 : 0;
+    if (l_bad == 2 && opts.min_bad_gap > 1) {
+      st.outcome = Repair3of6Outcome::BAD_CLUSTERED;
+      return {};
+    }
+    const size_t limit = std::min<size_t>(coded_data.size() * 8 / 6, last_l_bad + opts.min_bad_gap);
+    for (size_t i = 2; i < limit; i++) {
+      if (LOOKUP_3OF6[symbol_at(coded_data, i)] == INVALID) {
+        st.outcome = Repair3of6Outcome::BAD_CLUSTERED;
+        return {};
+      }
+    }
+  }
+
+  // The rest of the frame gets what is left of the budget.
+  Repair3of6Options rest = opts;
+  rest.max_bad_symbols = (uint8_t) (opts.max_bad_symbols - l_bad);
+  rest.max_bad_per_block = (uint8_t) (opts.max_bad_per_block - l_bad);  // L sits in block 0
+  // A smaller per-block budget would also bind blocks after the first; keep
+  // theirs and enforce the first block's separately below.
+  const uint8_t first_block_left = rest.max_bad_per_block;
+  rest.max_bad_per_block = opts.max_bad_per_block;
+
+  std::optional<std::vector<uint8_t>> found;
+  Repair3of6Stats found_st;
+  int matches = 0;
+  uint16_t tries = 0;
+  bool any_fit = false;
+  for (uint8_t hi : cand[0]) {
+    for (uint8_t lo : cand[1]) {
+      const uint8_t l = (uint8_t) (hi << 4 | lo);
+      if (l < 9) continue;  // shorter than C+M+A+CI: not a Format A frame
+      const size_t len = format_a_len_with_crc(l);
+      if (coded_data.size() * 8 < len * 2 * 6) continue;  // not enough read
+      any_fit = true;
+      std::vector<uint8_t> trial = coded_data;
+      put_symbol(trial, 0, ENCODE_3OF6[hi]);
+      put_symbol(trial, 1, ENCODE_3OF6[lo]);
+      // Enforce the first block's remaining budget.
+      uint8_t blk0_bad = 0;
+      for (size_t i = 2; i < 24 && i < len * 2; i++)
+        if (LOOKUP_3OF6[symbol_at(trial, i)] == INVALID) blk0_bad++;
+      if (blk0_bad > first_block_left) continue;
+      Repair3of6Stats s;
+      auto r = repair3of6_format_a(trial, len, rest, &s);
+      tries = (uint16_t) std::min<uint32_t>(65535u, (uint32_t) tries + s.tries + 1);
+      if (r) {
+        if (++matches > 1) break;
+        found = std::move(r);
+        found_st = s;
+      }
+    }
+    if (matches > 1) break;
+  }
+
+  st.tries = tries;
+  st.bad_symbols = (uint8_t) (l_bad + found_st.bad_symbols);
+  if (matches == 1) {
+    st.outcome = Repair3of6Outcome::REPAIRED;
+    if (l_field_repaired != nullptr) *l_field_repaired = true;
+    return found;
+  }
+  st.outcome = !any_fit ? Repair3of6Outcome::TOO_SHORT
+               : matches == 0 ? Repair3of6Outcome::CRC_NO_MATCH
+                              : Repair3of6Outcome::CRC_AMBIGUOUS;
+  return {};
+}
+
+std::optional<std::vector<uint8_t>>
+repair3of6_slip(const std::vector<uint8_t> &coded_data, const Repair3of6Options &opts,
+                uint8_t slip_window_symbols, uint16_t *variants, int *slip_chip) {
+  if (variants != nullptr) *variants = 0;
+  if (slip_chip != nullptr) *slip_chip = 0;
+  const size_t nsym = coded_data.size() * 8 / 6;
+  size_t first_bad = nsym;
+  for (size_t i = 0; i < nsym; i++) {
+    if (LOOKUP_3OF6[symbol_at(coded_data, i)] == INVALID) {
+      first_bad = i;
+      break;
+    }
+  }
+  if (first_bad == nsym) return {};
+
+  const size_t nchips = coded_data.size() * 8;
+  auto chip = [&](size_t c) -> uint8_t { return (coded_data[c / 8] >> (7 - c % 8)) & 1; };
+  // Copy chips [0, nchips) into a new stream, with one chip inserted at p
+  // (ins = 0/1) or the chip at p dropped (ins = 2).
+  auto build = [&](size_t p, int ins) {
+    std::vector<uint8_t> out(coded_data.size(), 0);
+    size_t o = 0;
+    for (size_t c = 0; c < nchips && o < nchips; c++) {
+      if (c == p) {
+        if (ins == 2) continue;  // drop this chip
+        if (ins == 1) out[o / 8] |= (uint8_t) (0x80 >> (o % 8));
+        o++;
+        if (o >= nchips) break;
+      }
+      if (chip(c)) out[o / 8] |= (uint8_t) (0x80 >> (o % 8));
+      o++;
+    }
+    return out;
+  };
+
+  const size_t from_sym = first_bad > slip_window_symbols ? first_bad - slip_window_symbols : 0;
+  const size_t from = from_sym * 6;
+  const size_t to = std::min(nchips, (first_bad + 1) * 6);
+  std::optional<std::vector<uint8_t>> found;
+  int found_at = 0;
+  uint16_t tried = 0;
+  for (size_t p = from; p < to; p++) {
+    for (int ins = 0; ins < 3; ins++) {
+      tried++;
+      auto r = repair3of6_format_a_auto(build(p, ins), opts, nullptr, nullptr);
+      if (!r) continue;
+      if (!found) {
+        found = std::move(r);
+        found_at = ins == 2 ? (int) p : -(int) p - 1;
+      } else if (*r != *found) {
+        if (variants != nullptr) *variants = tried;
+        return {};  // two different frames pass: the CRCs cannot decide
+      }
+    }
+  }
+  if (variants != nullptr) *variants = tried;
+  if (found && slip_chip != nullptr) *slip_chip = found_at;
+  return found;
 }
 
 size_t encoded_size(size_t decoded_size) {

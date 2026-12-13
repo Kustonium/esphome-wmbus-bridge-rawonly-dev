@@ -43,6 +43,16 @@ struct Repair3of6Options {
   uint8_t max_bad_symbols{3};     // invalid symbols per frame
   uint8_t max_bad_per_block{2};   // invalid symbols per CRC block
   uint16_t max_tries{256};        // candidate combinations per frame (CPU cap)
+  // Two invalid symbols closer than this (in symbols, anywhere in the frame)
+  // mark a burst. A burst also turns symbols into other VALID ones, which
+  // leaves the true word out of the candidates, and then a wrong combination
+  // can match a CRC by chance (about tries/65536 per block); such frames are
+  // not repaired. 0 = off. Simulator, 3M frames per cell: 24-chip bursts gave
+  // 6 wrong frames with the guard off, 4 at gap 2, 2 at gap 3, 0 at gap 4 (and
+  // 1 in another 1M run: a 24-chip burst can span five symbols). Gap 4 costs
+  // 2 pp at a chip error rate of 0.002 and 4-10 pp with 2-3 flipped chips.
+  // Kept at 4 until a histogram from the boards says how bursty real errors are.
+  uint8_t min_bad_gap{4};
 };
 
 enum class Repair3of6Outcome : uint8_t {
@@ -55,7 +65,7 @@ enum class Repair3of6Outcome : uint8_t {
   NO_CANDIDATE,       // an invalid symbol has no valid word one chip away
   TRIES_EXCEEDED,     // the combinations would exceed max_tries
   CRC_NO_MATCH,       // a block fails its CRC with every combination
-  CRC_AMBIGUOUS,      // a block passes its CRC with more than one combination
+  CRC_AMBIGUOUS, BAD_CLUSTERED,      // a block passes its CRC with more than one combination
 };
 
 struct Repair3of6Stats {
@@ -70,5 +80,39 @@ struct Repair3of6Stats {
 std::optional<std::vector<uint8_t>>
 repair3of6_format_a(const std::vector<uint8_t> &coded_data, size_t frame_len,
                     const Repair3of6Options &opts, Repair3of6Stats *stats = nullptr);
+
+// Same, but the frame length is taken from the L-field in the coded data, and
+// an invalid L-field symbol is repaired too: every candidate L (at most 16)
+// gives a frame length, the frame is repaired for each, and the result is kept
+// only if exactly one candidate L leads to a frame whose every block passes its
+// CRC (the first block covers the L-field). `coded_data` may run past the end
+// of the frame, as a receiver that does not know the length reads further.
+// The L-field symbols count towards max_bad_symbols and the first block's
+// max_bad_per_block. `l_field_repaired` is set when L itself was repaired.
+// Bit slip: the receiver lost or gained one chip somewhere, so every symbol
+// after that point is misaligned and mostly invalid - more than the symbol
+// repair can take. The slip lies at or shortly before the first invalid
+// symbol, so for each chip position in that window this tries putting a chip
+// back (0 or 1) and dropping one, then runs repair3of6_format_a_auto() on the
+// result. The frame is kept only if every variant that passes all CRCs gives
+// the same frame. `slip_window_symbols` symbols before the first invalid one
+// are searched (a misaligned symbol is still valid by chance one time in 4).
+// `variants` counts the realigned streams tried; `slip_chip` gets the chip
+// position of the slip that was undone (negative: a chip was dropped).
+//
+// Every variant is another chance for a wrong frame to match the CRCs, so the
+// risk grows with variants x tries. Simulator, 200k frames per row: window 4
+// recovered 98.7% of slipped frames but let 1-3 wrong frames through per
+// setting; window 6 with `opts` = {1, 1, 4} (only the slipped symbol may be
+// repaired) recovered 99.8%, 78% with a chip error rate of 0.0005 on top, and
+// no wrong frame in 1.2M. Those are the recommended settings; at most 126
+// variants of one repair3of6_format_a_auto() call each.
+std::optional<std::vector<uint8_t>>
+repair3of6_slip(const std::vector<uint8_t> &coded_data, const Repair3of6Options &opts,
+                uint8_t slip_window_symbols = 6, uint16_t *variants = nullptr, int *slip_chip = nullptr);
+
+std::optional<std::vector<uint8_t>>
+repair3of6_format_a_auto(const std::vector<uint8_t> &coded_data, const Repair3of6Options &opts,
+                         Repair3of6Stats *stats = nullptr, bool *l_field_repaired = nullptr);
 } // namespace wmbus_radio
 } // namespace esphome

@@ -37,7 +37,25 @@ repaired frames are wrong yet pass every CRC, and the CRC tries per frame.
 bash tests/host/run_sim_t1_repair.sh                 # 200 000 frames per model
 bash tests/host/run_sim_t1_repair.sh --trials 1000000
 bash tests/host/run_sim_t1_repair.sh --quick         # what CI runs
+bash tests/host/run_sim_t1_repair.sh --safety 3000000  # burst guard: gain vs wrong frames
+bash tests/host/run_sim_t1_repair.sh --slip 200000     # one chip lost or gained
+SIM_DUMP=1 bash tests/host/run_sim_t1_repair.sh        # list every wrong frame on stderr
 ```
+
+Besides invalid symbols it covers an invalid L-field (`repair3of6_format_a_auto()`)
+and a bit slip (`repair3of6_slip()`), where the receiver lost or gained one chip.
+
+`tests/host/sim_c1_repair.cpp` (`bash tests/host/run_sim_c1_repair.sh`) does
+the same for mode C, format A: it proves the block CRC's minimum distance (6)
+and measures bit correction by CRC syndrome (`dll_crc_repair.h`). Mode C has no
+line code to point at the bad bit, so a heavily damaged block can be "corrected"
+into a wrong one; this is research, not meant to be switched on as it is.
+
+`tests/host/sim_s1_repair.cpp` (`bash tests/host/run_sim_s1_repair.sh [--limit N]`)
+measures the S1 Manchester erasure recovery that is already in the firmware,
+through `Packet::convert_to_frame()` itself: random FIFO bit offset, both
+polarities, chip errors, bursts and noise. `--limit` builds it with another
+`WMBUS_S1_MAX_ERASURES_PER_BLOCK` (firmware: 8) to compare.
 
 It cannot say how errors are distributed in the real ether; that takes a
 histogram from the boards. The repair is not wired into reception yet.
