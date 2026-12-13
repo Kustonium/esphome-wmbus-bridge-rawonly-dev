@@ -43,6 +43,12 @@ SIM_DUMP=1 bash tests/host/run_sim_t1_repair.sh        # każda błędna ramka n
 Poza błędnymi symbolami obejmuje błędne pole L (`repair3of6_format_a_auto()`)
 i poślizg bitu (`repair3of6_slip()`), gdy odbiornik zgubił albo dodał jeden chip.
 
+`tests/host/sim_c1_repair.cpp` (`bash tests/host/run_sim_c1_repair.sh`) robi to
+samo dla trybu C, format A: dowodzi minimalnej odległości CRC bloku (6) i mierzy
+korektę bitów przez syndrom CRC (`dll_crc_repair.h`). Tryb C nie ma kodu
+liniowego, który wskazałby zły bit, więc mocno uszkodzony blok może zostać
+„poprawiony” w błędny; to badanie, nie do włączenia w obecnej postaci.
+
 Nie powie, jak błędy rozkładają się w prawdziwym eterze; do tego potrzebny jest
 histogram z płytek. Naprawa nie jest jeszcze podłączona do odbioru.
 
