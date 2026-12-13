@@ -2,6 +2,16 @@
 
 [English version](RELEASE_NOTES.md)
 
+## Przykłady CC1101: bez sztywnej częstotliwości
+
+- **[Przykłady CC1101](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/tree/main/examples/CC1101)** miały wpisane `frequency: 868.950`. Częstotliwość wpisana w YAML wygrywa z domyślną dla trybu, także gdy dodatek przestawi płytce tryb, więc płytka CC1101 zbudowana z przykładu i ustawiona na `listen_mode: s1` zostawała na 868,950 MHz i nigdy nie słyszała S1. Linia zniknęła: częstotliwość znów wybiera tryb (868,950 MHz dla T1/C1/both, 868,300 MHz dla S1).
+- Ta sama poprawka w **[przykładzie LR1121 Waveshare](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/tree/main/examples/LR1121/Waveshare%20ESP32-S3-LR1121-HF)** (wersja z komentarzami), **[węźle przedłużacza ESP-NOW](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/tree/main/examples/repeater-espnow)** i w minimalnej konfiguracji CC1101 w **[opcjach radia](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/RADIO_OPTIONS_MINIMAL_PL.md#cc1101)**.
+- Jeśli Twój YAML płytki powstał z któregoś z nich i chcesz S1, usuń z niego `frequency: 868.950`.
+
+Bez zmian w firmware.
+
+---
+
 ## S1: bezpieczniejsze odzyskiwanie uszkodzonych bitów Manchestera
 
 Ramki S1 z błędnymi parami Manchestera są naprawiane za pomocą CRC bloków. Nowy symulator, który przepuszcza ramki przez dekoder samego firmware (zob. [testy](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/tests/README_PL.md)), znalazł trzy drogi, którymi mogła przejść błędna ramka. Wszystkie są zamknięte:
