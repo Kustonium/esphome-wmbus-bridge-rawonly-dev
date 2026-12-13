@@ -79,6 +79,9 @@ jobs:
       - name: C1 bit-repair simulator (quick)
         run: bash tests/host/run_sim_c1_repair.sh --quick
 
+      - name: S1 erasure-recovery simulator (quick)
+        run: bash tests/host/run_sim_s1_repair.sh --quick
+
       - name: Test stream-capture length helpers (c1/both)
         run: |
           g++ -std=c++17 -Wall -Wextra -Wno-unused-variable \

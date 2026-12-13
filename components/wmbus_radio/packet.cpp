@@ -512,7 +512,12 @@ static bool manchester_decode_s_mode_(const std::vector<uint8_t> &raw, size_t bi
 // block. Eight erasures cost 256 CRC checks; anything larger is deliberately
 // left as a normal CRC failure rather than allowing exponential work on the
 // receiver path.
-static constexpr size_t S1_MAX_ERASURES_PER_BLOCK = 8;
+// Overridable at build time only so tests/host/sim_s1_repair.cpp can compare
+// limits; the firmware never sets it.
+#ifndef WMBUS_S1_MAX_ERASURES_PER_BLOCK
+#define WMBUS_S1_MAX_ERASURES_PER_BLOCK 8
+#endif
+static constexpr size_t S1_MAX_ERASURES_PER_BLOCK = WMBUS_S1_MAX_ERASURES_PER_BLOCK;
 
 static inline void set_msb_bit_(std::vector<uint8_t> &data, size_t bit, bool value) {
   const uint8_t mask = (uint8_t) (0x80U >> (bit & 7U));

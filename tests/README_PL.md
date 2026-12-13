@@ -49,6 +49,12 @@ korektę bitów przez syndrom CRC (`dll_crc_repair.h`). Tryb C nie ma kodu
 liniowego, który wskazałby zły bit, więc mocno uszkodzony blok może zostać
 „poprawiony” w błędny; to badanie, nie do włączenia w obecnej postaci.
 
+`tests/host/sim_s1_repair.cpp` (`bash tests/host/run_sim_s1_repair.sh [--limit N]`)
+mierzy odzyskiwanie złych par Manchestera w S1, które już jest w firmware, przez
+samo `Packet::convert_to_frame()`: losowe przesunięcie bitowe FIFO, obie
+polaryzacje, błędy chipów, serie i szum. `--limit` buduje go z innym
+`WMBUS_S1_MAX_ERASURES_PER_BLOCK` (firmware: 8) do porównania.
+
 Nie powie, jak błędy rozkładają się w prawdziwym eterze; do tego potrzebny jest
 histogram z płytek. Naprawa nie jest jeszcze podłączona do odbioru.
 
