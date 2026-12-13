@@ -55,7 +55,7 @@ into a wrong one; this is research, not meant to be switched on as it is.
 measures the S1 Manchester erasure recovery that is already in the firmware,
 through `Packet::convert_to_frame()` itself: random FIFO bit offset, both
 polarities, chip errors, bursts and noise. `--limit` builds it with another
-`WMBUS_S1_MAX_ERASURES_PER_BLOCK` (firmware: 8) to compare.
+`WMBUS_S1_MAX_ERASURES_PER_BLOCK` (firmware: 5) to compare.
 
 It cannot say how errors are distributed in the real ether; that takes a
 histogram from the boards. The repair is not wired into reception yet.
