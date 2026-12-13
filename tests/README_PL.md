@@ -35,7 +35,13 @@ błędnych mimo przejścia wszystkich CRC i ile prób CRC kosztuje ramka.
 bash tests/host/run_sim_t1_repair.sh                 # 200 000 ramek na model
 bash tests/host/run_sim_t1_repair.sh --trials 1000000
 bash tests/host/run_sim_t1_repair.sh --quick         # to uruchamia CI
+bash tests/host/run_sim_t1_repair.sh --safety 3000000  # osłona przed seriami: zysk a błędne ramki
+bash tests/host/run_sim_t1_repair.sh --slip 200000     # zgubiony albo dodany jeden chip
+SIM_DUMP=1 bash tests/host/run_sim_t1_repair.sh        # każda błędna ramka na stderr
 ```
+
+Poza błędnymi symbolami obejmuje błędne pole L (`repair3of6_format_a_auto()`)
+i poślizg bitu (`repair3of6_slip()`), gdy odbiornik zgubił albo dodał jeden chip.
 
 Nie powie, jak błędy rozkładają się w prawdziwym eterze; do tego potrzebny jest
 histogram z płytek. Naprawa nie jest jeszcze podłączona do odbioru.

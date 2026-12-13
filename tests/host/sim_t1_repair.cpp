@@ -39,6 +39,7 @@ using esphome::wmbus_radio::Repair3of6Stats;
 using esphome::wmbus_radio::decode3of6;
 using esphome::wmbus_radio::repair3of6_format_a;
 using esphome::wmbus_radio::repair3of6_format_a_auto;
+using esphome::wmbus_radio::repair3of6_slip;
 
 namespace {
 
@@ -229,6 +230,75 @@ Tally run(const Model &m, uint64_t trials, const Repair3of6Options &opts) {
   return t;
 }
 
+// ---- Bit slip ------------------------------------------------------------
+// slip: 0 none, 1 receiver lost a chip, 2 receiver gained a chip, 3 either.
+struct SlipTally {
+  uint64_t trials{0}, plain{0}, sym{0}, slip{0}, wrong_sym{0}, wrong_slip{0};
+  uint64_t variants_sum{0}, slip_calls{0};
+  uint32_t variants_max{0};
+};
+
+static void put_chip(std::vector<uint8_t> &v, size_t c, uint8_t b) {
+  const uint8_t mask = (uint8_t) (0x80 >> (c % 8));
+  if (b) v[c / 8] |= mask; else v[c / 8] &= (uint8_t) ~mask;
+}
+static uint8_t get_chip(const std::vector<uint8_t> &v, size_t c) { return (v[c / 8] >> (7 - c % 8)) & 1; }
+
+SlipTally run_slip(uint64_t trials, int slip, double ber, const Repair3of6Options &opts,
+                   const Repair3of6Options &slip_opts, uint8_t window) {
+  SlipTally t;
+  for (uint64_t n = 0; n < trials; n++) {
+    const uint8_t l = random_l();
+    const std::vector<uint8_t> frame = make_frame(l);
+    std::vector<uint8_t> rx = encode3of6(frame);
+    const size_t frame_bytes = rx.size();
+    const size_t chips = frame.size() * 2 * 6;
+    for (int i = 0; i < 64; i++) rx.push_back((uint8_t) rng());
+    const size_t total = rx.size() * 8;
+    if (ber > 0) {
+      std::bernoulli_distribution d(ber);
+      for (size_t c = 0; c < chips; c++)
+        if (d(rng)) put_chip(rx, c, get_chip(rx, c) ^ 1);
+    }
+    int kind = slip == 3 ? 1 + (int) (rng() & 1) : slip;
+    if (kind) {
+      const size_t p = 12 + rng() % (chips - 12);  // not inside the L-field
+      if (kind == 1) {  // chip p lost: everything after moves one chip earlier
+        for (size_t c = p; c + 1 < total; c++) put_chip(rx, c, get_chip(rx, c + 1));
+        put_chip(rx, total - 1, (uint8_t) (rng() & 1));
+      } else {          // a spurious chip at p: everything after moves one later
+        for (size_t c = total - 1; c > p; c--) put_chip(rx, c, get_chip(rx, c - 1));
+        put_chip(rx, p, (uint8_t) (rng() & 1));
+      }
+    }
+    t.trials++;
+    std::vector<uint8_t> coded(rx.begin(), rx.begin() + frame_bytes);
+    auto plain = decode3of6(coded, nullptr);
+    if (plain) {
+      plain->resize(frame.size());
+      std::vector<uint8_t> tmp = *plain;
+      if (trim_dll_crc_format_a(tmp)) {
+        if (*plain == frame) t.plain++; else t.wrong_sym++;
+        continue;
+      }
+    }
+    auto fixed = repair3of6_format_a_auto(rx, opts, nullptr, nullptr);
+    if (fixed) {
+      if (*fixed == frame) t.sym++; else t.wrong_sym++;
+      continue;
+    }
+    uint16_t variants = 0;
+    auto s = repair3of6_slip(rx, slip_opts, window, &variants, nullptr);
+    t.slip_calls++;
+    t.variants_sum += variants;
+    if (variants > t.variants_max) t.variants_max = variants;
+    if (s) {
+      if (*s == frame) t.slip++; else t.wrong_slip++;
+    }
+  }
+  return t;
+}
+
 const char *outcome_name(int o) {
   static const char *names[] = {"not_needed", "repaired", "too_short", "l_field", "too_many_bad",
                                 "block_too_many", "no_candidate", "tries_exceeded", "crc_no_match",
@@ -268,11 +338,13 @@ int main(int argc, char **argv) {
   uint64_t seed = 20261213;
   bool quick = false;
   uint64_t safety = 0;
+  uint64_t slip_trials = 0;
   for (int i = 1; i < argc; i++) {
     if (!std::strcmp(argv[i], "--trials") && i + 1 < argc) trials = std::strtoull(argv[++i], nullptr, 10);
     else if (!std::strcmp(argv[i], "--seed") && i + 1 < argc) seed = std::strtoull(argv[++i], nullptr, 10);
     else if (!std::strcmp(argv[i], "--quick")) quick = true;
     else if (!std::strcmp(argv[i], "--safety") && i + 1 < argc) safety = std::strtoull(argv[++i], nullptr, 10);
+    else if (!std::strcmp(argv[i], "--slip") && i + 1 < argc) slip_trials = std::strtoull(argv[++i], nullptr, 10);
   }
   if (quick) trials = 20000;
   rng.seed(seed);
@@ -301,6 +373,37 @@ int main(int argc, char **argv) {
   for (int len : {6, 12, 24}) burst.push_back({Model::BURST, 0.5, len, "burst " + std::to_string(len) + " chips"});
   // 4. Pure noise: a false trigger, nothing was sent.
   std::vector<Model> noise = {{Model::NOISE, 0, 0, "noise (false trigger)"}};
+
+  if (slip_trials) {
+    struct Row { int slip; double ber; const char *name; };
+    const Row rows[] = {{1, 0, "chip lost"},          {2, 0, "chip gained"},
+                        {3, 0.0005, "slip + BER 0.0005"}, {3, 0.001, "slip + BER 0.001"},
+                        {0, 0.002, "no slip, BER 0.002"}, {0, 0.005, "no slip, BER 0.005"}};
+    std::printf("Bit slip, %" PRIu64 " frames per row (slip repair runs only when symbol repair fails)\n\n", slip_trials);
+    struct SOpt { Repair3of6Options o; uint8_t window; const char *name; };
+    const SOpt sopts[] = {{def, 4, "window 4, symbol repair 3/2/256 gap 4"},
+                          {{2, 2, 32, 4}, 4, "window 4, symbol repair 2/2/32 gap 4"},
+                          {{1, 1, 4, 4}, 4, "window 4, symbol repair 1/1/4 (slip symbol only)"},
+                          {{1, 1, 4, 4}, 6, "window 6, symbol repair 1/1/4 (slip symbol only)"}};
+    for (const SOpt &so : sopts) {
+      const uint8_t window = so.window;
+      std::printf("%s\n\n", so.name);
+      std::printf("| %-20s | %7s | %7s | %7s | %7s | %7s | %8s | %4s |\n", "model", "plain", "+symbol", "+slip",
+                  "WRONG s", "WRONG sl", "variants", "max");
+      std::printf("|----------------------|---------|---------|---------|---------|---------|----------|------|\n");
+      for (const Row &rw : rows) {
+        SlipTally t = run_slip(slip_trials, rw.slip, rw.ber, def, so.o, window);
+        const double a = pct(t.plain, t.trials), b = pct(t.plain + t.sym, t.trials),
+                     c = pct(t.plain + t.sym + t.slip, t.trials);
+        std::printf("| %-20s | %6.2f%% | %6.2f%% | %6.2f%% | %7" PRIu64 " | %7" PRIu64 " | %8.1f | %4u |\n", rw.name, a,
+                    b, c, t.wrong_sym, t.wrong_slip,
+                    t.slip_calls ? (double) t.variants_sum / (double) t.slip_calls : 0.0, t.variants_max);
+        std::fflush(stdout);
+      }
+      std::printf("\n");
+    }
+    return 0;
+  }
 
   if (safety) {
     // Burst guard: what each option costs in gain and buys in wrong frames.
@@ -363,6 +466,20 @@ int main(int argc, char **argv) {
     if (one.clean_ok + one.repaired_ok != one.trials) {
       std::fprintf(stderr, "FAIL: a frame with one flipped chip was not repaired\n");
       failures++;
+    }
+    // Bit slip with the recommended settings: comes back, never wrong.
+    const Repair3of6Options slip_opts{1, 1, 4, 4};
+    for (int kind : {1, 2}) {
+      SlipTally st = run_slip(3000, kind, 0, def, slip_opts, 6);
+      if (st.wrong_sym + st.wrong_slip != 0) {
+        std::fprintf(stderr, "FAIL: wrong frame accepted after a bit slip\n");
+        failures++;
+      }
+      if (pct(st.plain + st.sym + st.slip, st.trials) < 98.0) {
+        std::fprintf(stderr, "FAIL: bit slip recovered in only %.2f%% of frames\n",
+                     pct(st.plain + st.sym + st.slip, st.trials));
+        failures++;
+      }
     }
     const Tally &nz = all.back().second;
     if (nz.repaired_ok + nz.repaired_wrong != 0) {

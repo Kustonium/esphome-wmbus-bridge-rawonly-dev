@@ -420,6 +420,66 @@ repair3of6_format_a_auto(const std::vector<uint8_t> &coded_data, const Repair3of
   return {};
 }
 
+std::optional<std::vector<uint8_t>>
+repair3of6_slip(const std::vector<uint8_t> &coded_data, const Repair3of6Options &opts,
+                uint8_t slip_window_symbols, uint16_t *variants, int *slip_chip) {
+  if (variants != nullptr) *variants = 0;
+  if (slip_chip != nullptr) *slip_chip = 0;
+  const size_t nsym = coded_data.size() * 8 / 6;
+  size_t first_bad = nsym;
+  for (size_t i = 0; i < nsym; i++) {
+    if (LOOKUP_3OF6[symbol_at(coded_data, i)] == INVALID) {
+      first_bad = i;
+      break;
+    }
+  }
+  if (first_bad == nsym) return {};
+
+  const size_t nchips = coded_data.size() * 8;
+  auto chip = [&](size_t c) -> uint8_t { return (coded_data[c / 8] >> (7 - c % 8)) & 1; };
+  // Copy chips [0, nchips) into a new stream, with one chip inserted at p
+  // (ins = 0/1) or the chip at p dropped (ins = 2).
+  auto build = [&](size_t p, int ins) {
+    std::vector<uint8_t> out(coded_data.size(), 0);
+    size_t o = 0;
+    for (size_t c = 0; c < nchips && o < nchips; c++) {
+      if (c == p) {
+        if (ins == 2) continue;  // drop this chip
+        if (ins == 1) out[o / 8] |= (uint8_t) (0x80 >> (o % 8));
+        o++;
+        if (o >= nchips) break;
+      }
+      if (chip(c)) out[o / 8] |= (uint8_t) (0x80 >> (o % 8));
+      o++;
+    }
+    return out;
+  };
+
+  const size_t from_sym = first_bad > slip_window_symbols ? first_bad - slip_window_symbols : 0;
+  const size_t from = from_sym * 6;
+  const size_t to = std::min(nchips, (first_bad + 1) * 6);
+  std::optional<std::vector<uint8_t>> found;
+  int found_at = 0;
+  uint16_t tried = 0;
+  for (size_t p = from; p < to; p++) {
+    for (int ins = 0; ins < 3; ins++) {
+      tried++;
+      auto r = repair3of6_format_a_auto(build(p, ins), opts, nullptr, nullptr);
+      if (!r) continue;
+      if (!found) {
+        found = std::move(r);
+        found_at = ins == 2 ? (int) p : -(int) p - 1;
+      } else if (*r != *found) {
+        if (variants != nullptr) *variants = tried;
+        return {};  // two different frames pass: the CRCs cannot decide
+      }
+    }
+  }
+  if (variants != nullptr) *variants = tried;
+  if (found && slip_chip != nullptr) *slip_chip = found_at;
+  return found;
+}
+
 size_t encoded_size(size_t decoded_size) {
   // Every 2 bytes (4 nibbles by 6 bits = 24b) of decoded data is encoded into 3
   // bytes of coded data +1 for rounding up

@@ -89,6 +89,28 @@ repair3of6_format_a(const std::vector<uint8_t> &coded_data, size_t frame_len,
 // of the frame, as a receiver that does not know the length reads further.
 // The L-field symbols count towards max_bad_symbols and the first block's
 // max_bad_per_block. `l_field_repaired` is set when L itself was repaired.
+// Bit slip: the receiver lost or gained one chip somewhere, so every symbol
+// after that point is misaligned and mostly invalid - more than the symbol
+// repair can take. The slip lies at or shortly before the first invalid
+// symbol, so for each chip position in that window this tries putting a chip
+// back (0 or 1) and dropping one, then runs repair3of6_format_a_auto() on the
+// result. The frame is kept only if every variant that passes all CRCs gives
+// the same frame. `slip_window_symbols` symbols before the first invalid one
+// are searched (a misaligned symbol is still valid by chance one time in 4).
+// `variants` counts the realigned streams tried; `slip_chip` gets the chip
+// position of the slip that was undone (negative: a chip was dropped).
+//
+// Every variant is another chance for a wrong frame to match the CRCs, so the
+// risk grows with variants x tries. Simulator, 200k frames per row: window 4
+// recovered 98.7% of slipped frames but let 1-3 wrong frames through per
+// setting; window 6 with `opts` = {1, 1, 4} (only the slipped symbol may be
+// repaired) recovered 99.8%, 78% with a chip error rate of 0.0005 on top, and
+// no wrong frame in 1.2M. Those are the recommended settings; at most 126
+// variants of one repair3of6_format_a_auto() call each.
+std::optional<std::vector<uint8_t>>
+repair3of6_slip(const std::vector<uint8_t> &coded_data, const Repair3of6Options &opts,
+                uint8_t slip_window_symbols = 6, uint16_t *variants = nullptr, int *slip_chip = nullptr);
+
 std::optional<std::vector<uint8_t>>
 repair3of6_format_a_auto(const std::vector<uint8_t> &coded_data, const Repair3of6Options &opts,
                          Repair3of6Stats *stats = nullptr, bool *l_field_repaired = nullptr);
