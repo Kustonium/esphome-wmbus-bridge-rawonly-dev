@@ -23,6 +23,25 @@ included in ESPHome firmware and are only run by CI or a local host compiler.
 The GitHub workflow at `.github/workflows/ci.yml` compiles and runs these tests
 on Ubuntu.
 
+## T1 3-of-6 Repair Simulator
+
+`tests/host/sim_t1_repair.cpp` checks `repair3of6_format_a()` (in
+`decode3of6.cpp`) without a radio. It builds synthetic Format A frames with
+valid CRCs, encodes them in 3-of-6, flips chips (an exact number, independent
+errors at a given chip error rate, bursts, or pure noise) and runs them through
+the firmware's own `decode3of6()` and the repair. For each error model it
+reports how many frames plain decoding keeps, how many the repair adds, how many
+repaired frames are wrong yet pass every CRC, and the CRC tries per frame.
+
+```bash
+bash tests/host/run_sim_t1_repair.sh                 # 200 000 frames per model
+bash tests/host/run_sim_t1_repair.sh --trials 1000000
+bash tests/host/run_sim_t1_repair.sh --quick         # what CI runs
+```
+
+It cannot say how errors are distributed in the real ether; that takes a
+histogram from the boards. The repair is not wired into reception yet.
+
 ## CI-only Configs
 
 `tests/ci/` holds configurations that exist purely to widen CI coverage. They
