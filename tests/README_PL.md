@@ -21,6 +21,25 @@ Nie wchodzą do firmware ESPHome; uruchamia je CI albo lokalny kompilator hosta.
 
 Workflow `.github/workflows/ci.yml` kompiluje i uruchamia te testy na Ubuntu.
 
+## Symulator naprawy 3 z 6 dla T1
+
+`tests/host/sim_t1_repair.cpp` sprawdza `repair3of6_format_a()` (w
+`decode3of6.cpp`) bez radia. Buduje syntetyczne ramki formatu A z poprawnymi CRC,
+koduje je 3 z 6, odwraca chipy (określoną liczbę, niezależne błędy o zadanej
+stopie, serie albo czysty szum) i przepuszcza je przez firmware'owe
+`decode3of6()` i naprawę. Dla każdego modelu błędów podaje, ile ramek zostaje
+przy zwykłym dekodowaniu, ile dokłada naprawa, ile naprawionych ramek jest
+błędnych mimo przejścia wszystkich CRC i ile prób CRC kosztuje ramka.
+
+```bash
+bash tests/host/run_sim_t1_repair.sh                 # 200 000 ramek na model
+bash tests/host/run_sim_t1_repair.sh --trials 1000000
+bash tests/host/run_sim_t1_repair.sh --quick         # to uruchamia CI
+```
+
+Nie powie, jak błędy rozkładają się w prawdziwym eterze; do tego potrzebny jest
+histogram z płytek. Naprawa nie jest jeszcze podłączona do odbioru.
+
 ## Konfiguracje wyłącznie dla CI
 
 `tests/ci/` zawiera konfiguracje poszerzające zakres kontroli CI.
