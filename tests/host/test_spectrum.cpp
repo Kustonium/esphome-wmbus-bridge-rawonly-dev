@@ -85,7 +85,8 @@ static void test_accumulator() {
   CHECK(av[0] == 60);
   // Mean in mW of -60 and -120 dBm is about -63 dBm, not the -90 of a dB mean.
   CHECK(av[1] == 97);
-  const std::string j = frame_json(1797200000, 868000, 10, a);
+  const std::string j = frame_json(1797200000, 750, 41, 868000, 10, a);
+  CHECK(j.rfind("{\"t\":1797200000,\"ms\":750,\"seq\":41,\"f0_khz\":868000,\"step_khz\":10,", 0) == 0);
   CHECK(j.find("\"n\":3") != std::string::npos && j.find("\"sweeps\":2") != std::string::npos);
   CHECK(j.find("\"max\":\"" + base64(mx) + "\"") != std::string::npos);
 }

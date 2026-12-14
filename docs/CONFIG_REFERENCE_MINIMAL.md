@@ -115,7 +115,7 @@ Prefer `topic_name`.
 | `wmbus/<topic_name>/rssi/<meter_id>` | frame with a real RSSI measurement | only with `publish_rssi: true`; `retain=true` |
 | `wmbus/<topic_name>/spectrum/cmd` | subscribed | only with `spectrum_scanner: true`; start or stop a sweep, see [Spectrum scanner](#spectrum-scanner) |
 | `wmbus/<topic_name>/spectrum/state` | after startup, on every change, every 10 s while scanning | `retain=true`; with `spectrum_scanner: true`, and once with `available: false` on an LR1121 built without it |
-| `wmbus/<topic_name>/spectrum` | once a second while scanning | levels of the last second |
+| `wmbus/<topic_name>/spectrum` | every 250 ms while scanning | levels of the last 250 ms (one or two sweeps) |
 
 ### Structured RX metadata
 
@@ -243,8 +243,8 @@ wmbus_radio:
   time (10–900 s) or a stop, and goes back to reception by itself, with the same
   settings as at startup. A restart during a scan also ends it.
 - The sweep: filter 29.3 kHz, any range within 863–870 MHz, at most 201 points.
-  Once a second the board publishes, for every point, the highest level and the
-  mean (in mW) of that second.
+  Every 250 ms (or after every sweep, if one takes longer) the board publishes,
+  for every point, the highest level and the mean (in mW) of that time.
 - Not with `repeater: true` (the scanner needs MQTT).
 
 Topics (`<t>` = `topic_name`):
@@ -254,7 +254,7 @@ wmbus/<t>/spectrum/cmd     {"action":"start","f_start_khz":868000,"f_stop_khz":8
                            {"action":"stop"}
 wmbus/<t>/spectrum/state   retained: {"available":true,"state":"idle|scanning","f_start_khz":...,
                            "f_stop_khz":...,"step_khz":...,"bw_hz":29300,"left_s":...,"error":null}
-wmbus/<t>/spectrum         {"t":<epoch s>,"f0_khz":868000,"step_khz":10,"n":101,"sweeps":8,
+wmbus/<t>/spectrum         {"t":<epoch s>,"ms":<0-999>,"seq":<frame no.>,"f0_khz":868000,"step_khz":10,"n":101,"sweeps":8,
                            "max":"<base64>","avg":"<base64>"}  one byte per point = dBm + 160
 ```
 

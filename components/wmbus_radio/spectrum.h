@@ -8,9 +8,9 @@
 //                                       "f_stop_khz":869000,"step_khz":10,
 //                                       "duration_s":300} | {"action":"stop"}
 //   state    wmbus/<t>/spectrum/state  retained, see state_json()
-//   data     wmbus/<t>/spectrum        1 Hz while scanning, see frame_json()
+//   data     wmbus/<t>/spectrum        every FRAME_MS while scanning, see frame_json()
 // A level byte is round(dBm) + 160, clamped to 0..255 (0 = -160 dBm or less).
-// "max" is the highest reading of each point in that second, "avg" the mean
+// "max" is the highest reading of each point in that frame, "avg" the mean
 // of the readings in mW, back in dBm.
 
 #include <cmath>
@@ -29,6 +29,9 @@ static constexpr uint32_t RANGE_MAX_KHZ = 870000;
 static constexpr uint32_t MAX_POINTS = 201;
 static constexpr uint32_t DURATION_MIN_S = 10;
 static constexpr uint32_t DURATION_MAX_S = 900;
+// One frame per FRAME_MS (or per sweep, when a sweep takes longer): four
+// waterfall rows a second, each from one or two whole sweeps.
+static constexpr uint32_t FRAME_MS = 250;
 
 struct Command {
   bool start{false};  // false = stop
@@ -161,11 +164,15 @@ struct Accumulator {
   }
 };
 
-inline std::string frame_json(uint32_t epoch, uint32_t f0_khz, uint32_t step_khz, const Accumulator &a) {
-  char head[128];
-  snprintf(head, sizeof(head), "{\"t\":%u,\"f0_khz\":%u,\"step_khz\":%u,\"n\":%u,\"sweeps\":%u,\"max\":\"",
-           (unsigned) epoch, (unsigned) f0_khz, (unsigned) step_khz, (unsigned) a.max_dbm.size(),
-           (unsigned) a.sweeps);
+// t = epoch seconds (0 before the clock is set), ms = milliseconds within
+// that second, seq = frame number since the scan started (a gap = a lost frame).
+inline std::string frame_json(uint32_t epoch, uint32_t ms, uint32_t seq, uint32_t f0_khz, uint32_t step_khz,
+                              const Accumulator &a) {
+  char head[160];
+  snprintf(head, sizeof(head),
+           "{\"t\":%u,\"ms\":%u,\"seq\":%u,\"f0_khz\":%u,\"step_khz\":%u,\"n\":%u,\"sweeps\":%u,\"max\":\"",
+           (unsigned) epoch, (unsigned) ms, (unsigned) seq, (unsigned) f0_khz, (unsigned) step_khz,
+           (unsigned) a.max_dbm.size(), (unsigned) a.sweeps);
   return std::string(head) + base64(a.max_bytes()) + "\",\"avg\":\"" + base64(a.avg_bytes()) + "\"}";
 }
 

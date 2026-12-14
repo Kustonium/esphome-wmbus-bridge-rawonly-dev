@@ -4,7 +4,7 @@
 
 ## LR1121: spectrum scanner
 
-- New option **`spectrum_scanner: true`** (LR1121 only for now, default `false`). On request from the Home Assistant add-on's **Spectrum analyzer** tab the board sweeps the 868 MHz band (filter 29.3 kHz, up to 201 points within 863–870 MHz) and once a second publishes the highest and the mean level of every point. The add-on draws the spectrum and a waterfall and shows meters that send off their channel. Topics and limits: **[Spectrum scanner](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/CONFIG_REFERENCE_MINIMAL.md#spectrum-scanner)**.
+- New option **`spectrum_scanner: true`** (LR1121 only for now, default `false`). On request from the Home Assistant add-on's **Spectrum analyzer** tab the board sweeps the 868 MHz band (filter 29.3 kHz, up to 201 points within 863–870 MHz) and every 250 ms publishes the highest and the mean level of every point. The add-on draws the spectrum and a waterfall and shows meters that send off their channel. Topics and limits: **[Spectrum scanner](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/CONFIG_REFERENCE_MINIMAL.md#spectrum-scanner)**.
 - **During a scan that board receives no frames.** It ends after the requested time (10–900 s) or a stop and goes back to reception by itself, with the settings it started with. Other boards keep receiving.
 - Nothing changes with the option off; an LR1121 without it publishes once `{"available":false}` on `wmbus/<topic_name>/spectrum/state`, so the add-on does not keep an old retained state.
 - Not yet measured on the board: the time per point and how steady the readings are while retuning.

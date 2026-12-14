@@ -24,6 +24,7 @@
 #include <memory>
 #include <cinttypes>
 #include <ctime>
+#include <sys/time.h>
 
 // Optional: publish diagnostics via ESPHome MQTT if mqtt component is present.
 #include "mqtt_access.h"
@@ -2147,7 +2148,7 @@ void Radio::on_set_listen_mode_(const std::string &raw) {
 // ---------------------------------------------------------------------------
 // Spectrum scanner (spectrum.h)
 // ---------------------------------------------------------------------------
-// loop() side: the command topic, the retained state and the 1 Hz data. The
+// loop() side: the command topic, the retained state and the data frames. The
 // sweep itself is run_spectrum_scan_() in the receiver task.
 void Radio::on_spectrum_cmd_(const std::string &payload) {
   spectrum::Command cmd;
@@ -2245,8 +2246,9 @@ void Radio::run_spectrum_scan_() {
   const uint32_t n = c.points();
   spectrum::Accumulator acc;
   acc.reset(n);
-  uint32_t second_start = (uint32_t) esphome::millis();
+  uint32_t frame_start = (uint32_t) esphome::millis();
   uint32_t total_sweeps = 0;
+  uint32_t frame_seq = 0;
   auto keep_going = [this]() {
     return !this->spectrum_stop_req_.load() && !this->spectrum_start_req_.load() &&
            (int32_t) (this->spectrum_end_ms_.load() - (uint32_t) esphome::millis()) > 0;
@@ -2268,16 +2270,19 @@ void Radio::run_spectrum_scan_() {
       total_sweeps++;
     }
     const uint32_t now = (uint32_t) esphome::millis();
-    if (now - second_start >= 1000 && acc.sweeps > 0) {
-      const time_t epoch = ::time(nullptr);
-      std::string frame = spectrum::frame_json(epoch > 1600000000 ? (uint32_t) epoch : 0, c.f_start_khz,
-                                               c.step_khz, acc);
+    if (now - frame_start >= spectrum::FRAME_MS && acc.sweeps > 0) {
+      struct timeval tv {};
+      gettimeofday(&tv, nullptr);
+      const bool clock_set = tv.tv_sec > 1600000000;
+      std::string frame = spectrum::frame_json(clock_set ? (uint32_t) tv.tv_sec : 0,
+                                               clock_set ? (uint32_t) (tv.tv_usec / 1000) : 0, frame_seq++,
+                                               c.f_start_khz, c.step_khz, acc);
       portENTER_CRITICAL(&this->spectrum_mux_);
       this->spectrum_frame_.swap(frame);
       this->spectrum_frame_ready_ = true;
       portEXIT_CRITICAL(&this->spectrum_mux_);
       acc.reset(n);
-      second_start = now;
+      frame_start = now;
     }
   }
 
