@@ -2,16 +2,6 @@
 
 [Polska wersja](RELEASE_NOTES_PL.md)
 
-## CC1101 examples: no fixed frequency
-
-- **[The CC1101 examples](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/tree/main/examples/CC1101)** set `frequency: 868.950`. A frequency written in YAML wins over the mode default, also when the add-on switches the board's mode, so a CC1101 board built from the example and set to `listen_mode: s1` stayed on 868.950 MHz and never heard S1. The line is gone: the mode picks the frequency again (868.950 MHz for T1/C1/both, 868.300 MHz for S1).
-- Same fix in **[the LR1121 Waveshare example](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/tree/main/examples/LR1121/Waveshare%20ESP32-S3-LR1121-HF)** (commented version), **[the ESP-NOW repeater node](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/tree/main/examples/repeater-espnow)** and the CC1101 minimal configuration in **[radio options](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/RADIO_OPTIONS_MINIMAL.md#cc1101)**.
-- If your board config came from one of these and you want S1, delete `frequency: 868.950` from it.
-
-No change to the firmware.
-
----
-
 ## S1: safer recovery of damaged Manchester bits
 
 S1 frames with invalid Manchester pairs are repaired with the block CRCs. A new simulator that runs frames through the firmware's own decoder (see [tests](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/tests/README.md)) found three ways a wrong frame could get through, all closed now:
@@ -21,6 +11,16 @@ S1 frames with invalid Manchester pairs are repaired with the block CRCs. A new 
 - **Bad bits per block: at most 5 (was 8).** With long bursts the frame that was sent may not be among the candidates, and each extra candidate is another chance to match the CRC by accident. With 32-chip bursts, 2M simulated frames: 101 wrong frames at 8, none at 5. At very high error rates slightly fewer frames are repaired (chip error rate 0.005: 97.3% instead of 98.4%).
 
 Firmware change for S1 only; T1 and C1 are not affected.
+
+---
+
+## CC1101 examples: no fixed frequency
+
+- **[The CC1101 examples](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/tree/main/examples/CC1101)** set `frequency: 868.950`. A frequency written in YAML wins over the mode default, also when the add-on switches the board's mode, so a CC1101 board built from the example and set to `listen_mode: s1` stayed on 868.950 MHz and never heard S1. The line is gone: the mode picks the frequency again (868.950 MHz for T1/C1/both, 868.300 MHz for S1).
+- Same fix in **[the LR1121 Waveshare example](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/tree/main/examples/LR1121/Waveshare%20ESP32-S3-LR1121-HF)** (commented version), **[the ESP-NOW repeater node](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/tree/main/examples/repeater-espnow)** and the CC1101 minimal configuration in **[radio options](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/RADIO_OPTIONS_MINIMAL.md#cc1101)**.
+- If your board config came from one of these and you want S1, delete `frequency: 868.950` from it.
+
+No change to the firmware.
 
 ---
 
