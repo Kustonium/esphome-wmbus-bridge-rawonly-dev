@@ -2,6 +2,15 @@
 
 [English version](RELEASE_NOTES.md)
 
+## LR1121: skaner widma
+
+- Nowa opcja **`spectrum_scanner: true`** (na razie tylko LR1121, domyślnie `false`). Na polecenie z zakładki **Analizator widma** w dodatku Home Assistant płytka przemiata pasmo 868 MHz (filtr 29,3 kHz, do 201 punktów w 863–870 MHz) i co sekundę publikuje najwyższy i średni poziom każdego punktu. Dodatek rysuje widmo i wodospad i pokazuje liczniki nadające poza swoim kanałem. Tematy i limity: **[Skaner widma](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/CONFIG_REFERENCE_MINIMAL_PL.md#skaner-widma)**.
+- **W trakcie skanu ta płytka nie odbiera ramek.** Kończy po zadanym czasie (10–900 s) albo na stop i sama wraca do odbioru, z ustawieniami, z którymi wystartowała. Pozostałe płytki odbierają dalej.
+- Z wyłączoną opcją nic się nie zmienia; LR1121 bez niej publikuje raz `{"available":false}` na `wmbus/<topic_name>/spectrum/state`, żeby dodatek nie trzymał starego stanu.
+- Jeszcze niezmierzone na płytce: czas jednego punktu i stabilność odczytów przy przestrajaniu.
+
+---
+
 ## S1: bezpieczniejsze odzyskiwanie uszkodzonych bitów Manchestera
 
 Ramki S1 z błędnymi parami Manchestera są naprawiane za pomocą CRC bloków. Nowy symulator, który przepuszcza ramki przez dekoder samego firmware (zob. [testy](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/tests/README_PL.md)), znalazł trzy drogi, którymi mogła przejść błędna ramka. Wszystkie są zamknięte:
