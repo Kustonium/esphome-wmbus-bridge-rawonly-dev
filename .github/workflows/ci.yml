@@ -97,6 +97,12 @@ jobs:
             tests/host/test_cc1101_rx_control.cpp -o build/test_cc1101_rx_control
           ./build/test_cc1101_rx_control
 
+      - name: Test spectrum scanner command, levels and accumulator
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror -Icomponents/wmbus_radio \
+            tests/host/test_spectrum.cpp -o build/test_spectrum
+          ./build/test_spectrum
+
   firmware-build:
     # Compile the real ESPHome firmware against THIS checkout for every
     # board/chip/core-count variant, so a change that builds on the host but
@@ -135,6 +141,10 @@ jobs:
           # Not a board variant: this one exists to put forward_meters through
           # real ESPHome validation. The examples never set it, so without this
           # entry only the default (empty) path is ever compiled.
+          # spectrum_scanner: true. The examples leave it off, so only this
+          # entry validates the option and builds a board with the scanner on.
+          - name: spectrum_scanner (LR1121 / esp32-s3)
+            config: tests/ci/spectrum_scanner_ci.yaml
           - name: forward_meters schema (SX1276 / esp32)
             config: tests/ci/forward_meters_ci.yaml
           # repeater: true without mqtt:/wifi: - the only build without USE_MQTT,

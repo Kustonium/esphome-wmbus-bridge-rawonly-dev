@@ -8,6 +8,7 @@
 
 #include "esphome/core/log.h"
 
+#include <cmath>
 #include <cstdio>
 
 namespace esphome {
@@ -1083,6 +1084,67 @@ bool LR1121::read_channel_rssi_dbm(int8_t *out) {
 }
 
 const char *LR1121::get_name() { return TAG; }
+
+// ---------------------------------------------------------------------------
+// Spectrum scanner (spectrum.h, transceiver.h)
+// ---------------------------------------------------------------------------
+// LR1121 UM Rev 2.2: GetRssiInst (0x0205, 7.2.8) answers the live RSSI, also
+// with no packet (then it is the noise), as -Rssi/2 dBm. Filter 0x0D =
+// RX_BW_29300 (Table 8-23 of SetModulationParams GFSK). After RX starts the
+// GFSK receiver needs Twait = 295 us at 29.3 kHz before the RSSI holds
+// (Table 8-38); the caller waits at least 1 ms between tune() and read().
+// There is no hardware sweep, so every point is standby -> frequency -> RX.
+static constexpr uint8_t SPECTRUM_BW_CODE = 0x0D;   // RX_BW_29300
+static constexpr uint32_t SPECTRUM_BW_HZ = 29300;
+// Bitrate and deviation only have to fit the filter (2*fdev + bitrate below
+// 29.3 kHz); nothing is demodulated while scanning.
+static constexpr uint32_t SPECTRUM_BITRATE = 9600;
+static constexpr uint32_t SPECTRUM_FDEV_HZ = 5000;
+
+uint32_t LR1121::spectrum_begin() {
+  this->cmd_write_(OC_SET_STANDBY, {STANDBY_XOSC});
+  this->cmd_write_(OC_SET_MODULATION_PARAM, {(uint8_t) (SPECTRUM_BITRATE >> 24), (uint8_t) (SPECTRUM_BITRATE >> 16),
+                                             (uint8_t) (SPECTRUM_BITRATE >> 8), (uint8_t) (SPECTRUM_BITRATE >> 0),
+                                             GFSK_PULSE_SHAPE_OFF, SPECTRUM_BW_CODE,
+                                             (uint8_t) (SPECTRUM_FDEV_HZ >> 24), (uint8_t) (SPECTRUM_FDEV_HZ >> 16),
+                                             (uint8_t) (SPECTRUM_FDEV_HZ >> 8), (uint8_t) (SPECTRUM_FDEV_HZ >> 0)});
+  // No interrupts while scanning: a sync word matched in noise must not wake
+  // the receiver task as if a frame had arrived. configure_gfsk_() in
+  // spectrum_end() sets the mask back.
+  this->cmd_write_(OC_SET_DIO_IRQ_PARAMS, {0, 0, 0, 0, 0, 0, 0, 0});
+  this->cmd_write_(OC_CLEAR_IRQ, {(uint8_t) (IRQ_ALL >> 24), (uint8_t) (IRQ_ALL >> 16), (uint8_t) (IRQ_ALL >> 8),
+                                  (uint8_t) (IRQ_ALL >> 0)});
+  this->rx_loaded_ = false;
+  this->rx_idx_ = 0;
+  this->rx_len_ = 0;
+  this->drain_ready_ = 0;
+  return SPECTRUM_BW_HZ;
+}
+
+void LR1121::spectrum_tune(uint32_t freq_hz) {
+  this->cmd_write_(OC_SET_STANDBY, {STANDBY_XOSC});
+  this->cmd_write_(OC_SET_RF_FREQUENCY, {(uint8_t) (freq_hz >> 24), (uint8_t) (freq_hz >> 16),
+                                         (uint8_t) (freq_hz >> 8), (uint8_t) (freq_hz >> 0)});
+  this->cmd_write_buf_(OC_SET_RX, RX_CONTINUOUS, sizeof(RX_CONTINUOUS));
+}
+
+bool LR1121::spectrum_read(float *dbm) {
+  // Two readings 32 us apart (Trssi at 29.3 kHz), averaged in mW.
+  uint8_t a = 0, b = 0;
+  if (!this->cmd_read_(OC_GET_RSSI_INST, {}, &a, 1) || !this->cmd_read_(OC_GET_RSSI_INST, {}, &b, 1))
+    return false;
+  const float mw = (powf(10.0f, -(float) a / 20.0f) + powf(10.0f, -(float) b / 20.0f)) / 2.0f;
+  *dbm = 10.0f * log10f(mw);
+  return true;
+}
+
+void LR1121::spectrum_end() {
+  // The same configuration path as setup(): frequency, modulation, packet,
+  // boost and interrupts as YAML (and a stored listen_mode) say, then RX.
+  this->cmd_write_(OC_SET_STANDBY, {STANDBY_XOSC});
+  this->configure_gfsk_();
+  this->restart_rx();
+}
 
 bool LR1121::take_raw_rx_sample(RawRxSample &out) {
   return this->raw_sample_queue_ != nullptr && xQueueReceive(this->raw_sample_queue_, &out, 0) == pdTRUE;
