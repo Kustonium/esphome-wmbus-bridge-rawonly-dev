@@ -297,6 +297,8 @@ class LR1121 : public RadioTransceiver {
   // Set when BUSY never fell during boot. Kept so the state is reported once,
   // and so per-command waits stop re-logging the same thing forever.
   bool busy_line_suspect_{false};
+  bool spectrum_active_{false};   // scanning: wait_while_busy_() polls fast
+  int64_t spectrum_rx_us_{0};     // when the receiver was started at this point
 
   // RX task writes, main task reads. Cumulative observations, not emission counts.
   std::atomic<uint32_t> busy_timeouts_{0}, status_fail_{0}, status_perr_{0};
