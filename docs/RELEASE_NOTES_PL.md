@@ -7,7 +7,7 @@
 - Nowa opcja **`spectrum_scanner: true`** (na razie tylko LR1121, domyślnie `false`). Na polecenie z zakładki **Analizator widma** w dodatku Home Assistant płytka przemiata pasmo 868 MHz (filtr 29,3 kHz, do 201 punktów w 863–870 MHz) i co 250 ms publikuje najwyższy i średni poziom każdego punktu. Dodatek rysuje widmo i wodospad i pokazuje liczniki nadające poza swoim kanałem. Tematy i limity: **[Skaner widma](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/CONFIG_REFERENCE_MINIMAL_PL.md#skaner-widma)**.
 - **W trakcie skanu ta płytka nie odbiera ramek.** Kończy po zadanym czasie (10–900 s) albo na stop i sama wraca do odbioru, z ustawieniami, z którymi wystartowała. Pozostałe płytki odbierają dalej.
 - Z wyłączoną opcją nic się nie zmienia; LR1121 bez niej publikuje raz `{"available":false}` na `wmbus/<topic_name>/spectrum/state`, żeby dodatek nie trzymał starego stanu.
-- Pierwsze skany na płytce (868,0–869,0 MHz, 101 punktów): 265 przebiegów w 300 s, 11 ms na punkt, bo każda komenda spała 1 ms, czekając na układ. Teraz w trakcie skanu płytka przez pierwsze 0,5 ms sprawdza linię BUSY co 5 µs; odbiór ramek bez zmian. Nowa prędkość nie jest jeszcze zmierzona: czas jednego przebiegu podaje linia logu na końcu skanu.
+- Pierwsze skany na płytce (868,0–869,0 MHz, 101 punktów): 265 przebiegów w 300 s, 11 ms na punkt, bo każda komenda spała 1 ms, czekając na układ. Teraz w trakcie skanu płytka przez pierwsze 0,5 ms sprawdza linię BUSY co 5 µs; odbiór ramek bez zmian. Zmierzone na płytce 15.12.2026 w tym samym zakresie: **1461 przebiegów w 300 s, 205 ms na przebieg zamiast 1130 ms** (2 ms na punkt), czyli 5,5 raza szybciej. Czas jednego przebiegu podaje linia logu na końcu skanu.
 
 ---
 
