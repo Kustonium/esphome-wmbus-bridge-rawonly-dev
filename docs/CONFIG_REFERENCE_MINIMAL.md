@@ -115,7 +115,7 @@ Prefer `topic_name`.
 | `wmbus/<topic_name>/rssi/<meter_id>` | frame with a real RSSI measurement | only with `publish_rssi: true`; `retain=true` |
 | `wmbus/<topic_name>/spectrum/cmd` | subscribed | only with `spectrum_scanner: true`; start or stop a sweep, see [Spectrum scanner](#spectrum-scanner) |
 | `wmbus/<topic_name>/spectrum/state` | after startup, on every change, every 10 s while scanning | `retain=true`; with `spectrum_scanner: true`, and once with `available: false` on an LR1121 built without it |
-| `wmbus/<topic_name>/spectrum` | every 250 ms while scanning | levels of the last 250 ms (one or two sweeps) |
+| `wmbus/<topic_name>/spectrum` | while scanning, after the first whole sweep that ends at least 250 ms after the previous message | levels of the sweeps since the previous message |
 
 ### Structured RX metadata
 
@@ -243,8 +243,10 @@ wmbus_radio:
   time (10–900 s) or a stop, and goes back to reception by itself, with the same
   settings as at startup. A restart during a scan also ends it.
 - The sweep: filter 29.3 kHz, any range within 863–870 MHz, at most 201 points.
-  Every 250 ms (or after every sweep, if one takes longer) the board publishes,
-  for every point, the highest level and the mean (in mW) of that time.
+  The board publishes only whole sweeps: after the first one that ends at least
+  250 ms after the previous message. It gives, for every point, the highest level
+  and the mean (in mW) since then. Measured with 101 points: 205 ms per sweep, so
+  a message with two sweeps about every 410 ms.
 - Not with `repeater: true` (the scanner needs MQTT).
 
 Topics (`<t>` = `topic_name`):

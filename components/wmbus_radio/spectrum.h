@@ -8,7 +8,7 @@
 //                                       "f_stop_khz":869000,"step_khz":10,
 //                                       "duration_s":300} | {"action":"stop"}
 //   state    wmbus/<t>/spectrum/state  retained, see state_json()
-//   data     wmbus/<t>/spectrum        every FRAME_MS while scanning, see frame_json()
+//   data     wmbus/<t>/spectrum        while scanning, see FRAME_MS and frame_json()
 // A level byte is round(dBm) + 160, clamped to 0..255 (0 = -160 dBm or less).
 // "max" is the highest reading of each point in that frame, "avg" the mean
 // of the readings in mW, back in dBm.
@@ -29,8 +29,9 @@ static constexpr uint32_t RANGE_MAX_KHZ = 870000;
 static constexpr uint32_t MAX_POINTS = 201;
 static constexpr uint32_t DURATION_MIN_S = 10;
 static constexpr uint32_t DURATION_MAX_S = 900;
-// One frame per FRAME_MS (or per sweep, when a sweep takes longer): four
-// waterfall rows a second, each from one or two whole sweeps.
+// Shortest time between two frames. A frame goes out only after a whole sweep,
+// so the real period is longer: 101 points measured 205 ms per sweep and one
+// frame of two sweeps every ~410 ms (LR1121, 2026-12-15).
 static constexpr uint32_t FRAME_MS = 250;
 
 struct Command {
