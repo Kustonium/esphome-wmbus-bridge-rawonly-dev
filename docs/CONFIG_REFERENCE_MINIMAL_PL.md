@@ -115,7 +115,7 @@ Preferuj `topic_name`.
 | `wmbus/<topic_name>/rssi/<meter_id>` | ramka z realnym pomiarem RSSI | tylko przy `publish_rssi: true`; `retain=true` |
 | `wmbus/<topic_name>/spectrum/cmd` | subskrybowany | tylko przy `spectrum_scanner: true`; start albo stop przemiatania, patrz [Skaner widma](#skaner-widma) |
 | `wmbus/<topic_name>/spectrum/state` | po starcie, przy każdej zmianie, co 10 s w trakcie skanu | `retain=true`; przy `spectrum_scanner: true`, a na LR1121 bez tej opcji raz z `available: false` |
-| `wmbus/<topic_name>/spectrum` | co 250 ms w trakcie skanu | poziomy z ostatnich 250 ms (jeden–dwa przebiegi) |
+| `wmbus/<topic_name>/spectrum` | w trakcie skanu, po pierwszym całym przebiegu zakończonym co najmniej 250 ms po poprzedniej wiadomości | poziomy z przebiegów od poprzedniej wiadomości |
 
 ### Strukturalne metadane RX
 
@@ -252,8 +252,10 @@ wmbus_radio:
   (10–900 s) albo na stop i sama wraca do odbioru, z tymi samymi ustawieniami
   co przy starcie. Restart w trakcie skanu też go kończy.
 - Przemiatanie: filtr 29,3 kHz, dowolny zakres w 863–870 MHz, najwyżej 201
-  punktów. Co 250 ms (albo po każdym przebiegu, jeśli trwa dłużej) płytka
-  publikuje dla każdego punktu najwyższy poziom i średnią (w mW) z tego czasu.
+  punktów. Płytka publikuje tylko całe przebiegi: po pierwszym, który skończy się
+  co najmniej 250 ms po poprzedniej wiadomości. Podaje dla każdego punktu
+  najwyższy poziom i średnią (w mW) od tamtej pory. Zmierzone przy 101 punktach:
+  205 ms na przebieg, czyli wiadomość z dwoma przebiegami co ok. 410 ms.
 - Nie razem z `repeater: true` (skaner potrzebuje MQTT).
 
 Tematy (`<t>` = `topic_name`):
