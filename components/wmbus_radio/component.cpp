@@ -2248,6 +2248,7 @@ void Radio::run_spectrum_scan_() {
   acc.reset(n);
   uint32_t frame_start = (uint32_t) esphome::millis();
   uint32_t total_sweeps = 0;
+  const uint32_t scan_start = frame_start;
   uint32_t frame_seq = 0;
   auto keep_going = [this]() {
     return !this->spectrum_stop_req_.load() && !this->spectrum_start_req_.load() &&
@@ -2292,7 +2293,9 @@ void Radio::run_spectrum_scan_() {
   (void) ulTaskNotifyTake(pdTRUE, 0);
   this->spectrum_running_.store(false);
   this->spectrum_state_dirty_.store(true);
-  ESP_LOGI(TAG, "Spectrum: scan ended after %u sweeps, back to frame reception", (unsigned) total_sweeps);
+  const uint32_t scan_ms = (uint32_t) esphome::millis() - scan_start;
+  ESP_LOGI(TAG, "Spectrum: scan ended after %u sweeps (%u ms each), back to frame reception", (unsigned) total_sweeps,
+           (unsigned) (total_sweeps ? scan_ms / total_sweeps : 0));
 }
 
 } // namespace wmbus_radio

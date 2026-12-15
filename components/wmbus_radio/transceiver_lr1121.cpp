@@ -7,6 +7,8 @@
 #include "frame_length.h"
 
 #include "esphome/core/log.h"
+#include "esp_rom_sys.h"
+#include "esp_timer.h"
 
 #include <cmath>
 #include <cstdio>
@@ -174,6 +176,14 @@ static constexpr int8_t RSSI_NOT_MEASURED = -127;
 bool LR1121::wait_while_busy_(uint32_t timeout_ms) {
   if (this->busy_pin_ == nullptr)
     return true;
+  if (this->spectrum_active_) {
+    // About seven waits per scan point: sleeping 1 ms in each made a point
+    // take 11 ms and a 101-point sweep 1.1 s (measured 15.12.2026, 265 sweeps
+    // in 300 s). BUSY falls within microseconds, so look again quickly first.
+    // The caller yields once per point, so the idle task still runs.
+    for (int i = 0; i < 100 && this->busy_pin_->digital_read(); i++)
+      esp_rom_delay_us(5);
+  }
   const uint32_t start = millis();
   while (this->busy_pin_->digital_read()) {
     if ((uint32_t) (millis() - start) > timeout_ms) {
@@ -1092,16 +1102,19 @@ const char *LR1121::get_name() { return TAG; }
 // with no packet (then it is the noise), as -Rssi/2 dBm. Filter 0x0D =
 // RX_BW_29300 (Table 8-23 of SetModulationParams GFSK). After RX starts the
 // GFSK receiver needs Twait = 295 us at 29.3 kHz before the RSSI holds
-// (Table 8-38); the caller waits at least 1 ms between tune() and read().
+// (Table 8-38): spectrum_read() waits for the rest of it, because the caller's
+// vTaskDelay(1) ends at the next tick, which can be much sooner than 1 ms.
 // There is no hardware sweep, so every point is standby -> frequency -> RX.
 static constexpr uint8_t SPECTRUM_BW_CODE = 0x0D;   // RX_BW_29300
 static constexpr uint32_t SPECTRUM_BW_HZ = 29300;
+static constexpr int64_t SPECTRUM_SETTLE_US = 400;  // Twait 295 us + margin
 // Bitrate and deviation only have to fit the filter (2*fdev + bitrate below
 // 29.3 kHz); nothing is demodulated while scanning.
 static constexpr uint32_t SPECTRUM_BITRATE = 9600;
 static constexpr uint32_t SPECTRUM_FDEV_HZ = 5000;
 
 uint32_t LR1121::spectrum_begin() {
+  this->spectrum_active_ = true;
   this->cmd_write_(OC_SET_STANDBY, {STANDBY_XOSC});
   this->cmd_write_(OC_SET_MODULATION_PARAM, {(uint8_t) (SPECTRUM_BITRATE >> 24), (uint8_t) (SPECTRUM_BITRATE >> 16),
                                              (uint8_t) (SPECTRUM_BITRATE >> 8), (uint8_t) (SPECTRUM_BITRATE >> 0),
@@ -1126,9 +1139,15 @@ void LR1121::spectrum_tune(uint32_t freq_hz) {
   this->cmd_write_(OC_SET_RF_FREQUENCY, {(uint8_t) (freq_hz >> 24), (uint8_t) (freq_hz >> 16),
                                          (uint8_t) (freq_hz >> 8), (uint8_t) (freq_hz >> 0)});
   this->cmd_write_buf_(OC_SET_RX, RX_CONTINUOUS, sizeof(RX_CONTINUOUS));
+  // The command is done when BUSY falls; the receiver settles from there.
+  (void) this->wait_while_busy_();
+  this->spectrum_rx_us_ = esp_timer_get_time();
 }
 
 bool LR1121::spectrum_read(float *dbm) {
+  const int64_t left_us = SPECTRUM_SETTLE_US - (esp_timer_get_time() - this->spectrum_rx_us_);
+  if (left_us > 0)
+    esp_rom_delay_us((uint32_t) left_us);
   // Two readings 32 us apart (Trssi at 29.3 kHz), averaged in mW.
   uint8_t a = 0, b = 0;
   if (!this->cmd_read_(OC_GET_RSSI_INST, {}, &a, 1) || !this->cmd_read_(OC_GET_RSSI_INST, {}, &b, 1))
@@ -1139,6 +1158,7 @@ bool LR1121::spectrum_read(float *dbm) {
 }
 
 void LR1121::spectrum_end() {
+  this->spectrum_active_ = false;
   // The same configuration path as setup(): frequency, modulation, packet,
   // boost and interrupts as YAML (and a stored listen_mode) say, then RX.
   this->cmd_write_(OC_SET_STANDBY, {STANDBY_XOSC});
