@@ -2,6 +2,16 @@
 
 [Polska wersja](RELEASE_NOTES_PL.md)
 
+## S1: more weak frames repaired
+
+- **Up to 7 bad bits per block are repaired (was 5), when they are spread out.** Above 5, no more than 2 of them may lie within 8 consecutive bits. Weak signal damages single bits all over a block; a burst of interference or two meters sending at once leaves a cluster, and such a block is refused as before.
+- On one day of S1 frames from one board (328 accepted) this adds 45 frames, about 14%.
+- Wrong frames accepted in the [simulator](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/tests/README.md): 4 in 4M frames with 32- and 48-chip bursts, the same as with the limit of 5 (a plain limit of 7: 114). With a very weak signal (chip error rate 0.015) 5 in 1M instead of none.
+
+Firmware change for S1 only; T1 and C1 are not affected.
+
+---
+
 ## LR1121: spectrum scanner
 
 - New option **`spectrum_scanner: true`** (LR1121 only for now, default `false`). On request from the Home Assistant add-on's **Spectrum analyzer** tab the board sweeps the 868 MHz band (filter 29.3 kHz, up to 201 points within 863–870 MHz) and publishes the highest and the mean level of every point, after whole sweeps and at most every 250 ms. The add-on draws the spectrum and a waterfall and shows meters that send off their channel. Topics and limits: **[Spectrum scanner](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/CONFIG_REFERENCE_MINIMAL.md#spectrum-scanner)**.
