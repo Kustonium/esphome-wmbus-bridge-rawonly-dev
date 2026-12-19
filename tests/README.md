@@ -51,11 +51,12 @@ and measures bit correction by CRC syndrome (`dll_crc_repair.h`). Mode C has no
 line code to point at the bad bit, so a heavily damaged block can be "corrected"
 into a wrong one; this is research, not meant to be switched on as it is.
 
-`tests/host/sim_s1_repair.cpp` (`bash tests/host/run_sim_s1_repair.sh [--limit N]`)
+`tests/host/sim_s1_repair.cpp` (`bash tests/host/run_sim_s1_repair.sh [--limit N] [--dense N]`)
 measures the S1 Manchester erasure recovery that is already in the firmware,
 through `Packet::convert_to_frame()` itself: random FIFO bit offset, both
 polarities, chip errors, bursts and noise. `--limit` builds it with another
-`WMBUS_S1_MAX_ERASURES_PER_BLOCK` (firmware: 5) to compare.
+`WMBUS_S1_MAX_ERASURES_PER_BLOCK` (firmware: 7) to compare, `--dense` with another
+count above which the bad pairs have to be spread out (firmware: 5).
 
 It cannot say how errors are distributed in the real ether; that takes a
 histogram from the boards. The repair is not wired into reception yet.
