@@ -101,6 +101,13 @@ inline std::string parse_command(const std::string &json, Command &cmd) {
   return "";
 }
 
+// Mean in mW of two live readings of the chip, back in dBm. LR1121 and SX1262
+// both report a level as -raw/2 dBm.
+inline float mean_rssi_dbm(uint8_t raw_a, uint8_t raw_b) {
+  const float mw = (std::pow(10.0f, -(float) raw_a / 20.0f) + std::pow(10.0f, -(float) raw_b / 20.0f)) / 2.0f;
+  return 10.0f * std::log10(mw);
+}
+
 inline uint8_t level_byte(float dbm) {
   const long v = std::lround(dbm) + 160;
   if (v < 0) return 0;

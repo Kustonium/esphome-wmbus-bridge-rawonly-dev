@@ -2179,7 +2179,8 @@ void Radio::spectrum_mqtt_(uint32_t now_ms) {
   auto *mqtt = mqtt_client();
   if (mqtt == nullptr || !mqtt->is_connected() || this->topic_base_().empty()) return;
   const std::string base = this->topic_base_() + "/spectrum";
-  const bool capable = strcmp(this->radio->get_name(), "LR1121") == 0;
+  const char *radio_name = this->radio->get_name();
+  const bool capable = strcmp(radio_name, "LR1121") == 0 || strcmp(radio_name, "SX1262") == 0;
   if (!this->spectrum_enabled_) {
     // A board that had the scanner and was built without it would otherwise
     // keep its old retained "available": true.

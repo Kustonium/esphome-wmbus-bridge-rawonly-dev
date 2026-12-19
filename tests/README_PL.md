@@ -21,6 +21,13 @@ Nie wchodzą do firmware ESPHome; uruchamia je CI albo lokalny kompilator hosta.
 
 Workflow `.github/workflows/ci.yml` kompiluje i uruchamia te testy na Ubuntu.
 
+## Skaner widma SX1262
+
+`tests/host/test_sx1262_spectrum.cpp` uruchamia prawdziwy sterownik SX1262 na
+symulowanym układzie (`tests/host/radio_stubs/` zastępuje ESPHome i ESP-IDF).
+Sprawdza polecenia i czas oczekiwania w każdym punkcie skanu oraz to, że po skanie
+każde ustawienie układu jest takie jak przed nim, we wszystkich trybach nasłuchu.
+
 ## Symulator naprawy 3 z 6 dla T1
 
 `tests/host/sim_t1_repair.cpp` sprawdza `repair3of6_format_a()` (w

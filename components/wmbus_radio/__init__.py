@@ -623,7 +623,7 @@ BASE_CONFIG_SCHEMA = (
             # command from wmbus/<topic_name>/spectrum/cmd the board stops
             # receiving frames for the requested time (10-900 s), sweeps the
             # band and publishes the levels; then it receives again by itself.
-            # LR1121 only for now.
+            # LR1121 and SX1262.
             cv.Optional(CONF_SPECTRUM_SCANNER, default=False): cv.boolean,
             # Whitelist of meter IDs allowed on the RAW telegram topic. Accepts
             # either an explicit list, or `true` to reuse highlight_meters so the
@@ -923,11 +923,15 @@ def _config_report_lines(config, diag_effective=None, diag_mode=None):
 def _validate_radio_pins(config):
     radio_type = config[CONF_RADIO_TYPE].upper()
     if config.get(CONF_SPECTRUM_SCANNER, False):
-        if radio_type != "LR1121":
+        if radio_type not in ("LR1121", "SX1262"):
             raise cv.Invalid(
-                f"{CONF_SPECTRUM_SCANNER} works only with radio_type: LR1121 for now. / "
-                f"{CONF_SPECTRUM_SCANNER} dziala na razie tylko z radio_type: LR1121."
+                f"{CONF_SPECTRUM_SCANNER} works only with radio_type: LR1121 or SX1262. / "
+                f"{CONF_SPECTRUM_SCANNER} dziala tylko z radio_type: LR1121 albo SX1262."
             )
+        # Optional on SX1262 otherwise; a scan sends several commands per point
+        # and cannot tell without it when the receiver has started.
+        if CONF_BUSY_PIN not in config:
+            raise cv.Invalid(f"{CONF_SPECTRUM_SCANNER} requires busy_pin. / {CONF_SPECTRUM_SCANNER} wymaga busy_pin.")
         if config.get(CONF_REPEATER, False):
             raise cv.Invalid(
                 f"{CONF_SPECTRUM_SCANNER} needs MQTT; it cannot be used with repeater: true. / "

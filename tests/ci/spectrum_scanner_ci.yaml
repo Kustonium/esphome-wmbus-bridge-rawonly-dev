@@ -1,8 +1,8 @@
 # CI-only configuration - NOT an example, do not flash it to a device.
 #
 # The LR1121 example leaves spectrum_scanner at its default (false), so this
-# entry puts the option through real ESPHome validation (LR1121 only, not with
-# repeater) and builds a board that has it on. Otherwise the same as
+# entry puts the option through real ESPHome validation (LR1121 and SX1262,
+# not with repeater) and builds a board that has it on. Otherwise the same as
 # examples/LR1121/Waveshare ESP32-S3-LR1121-HF/LR1121_Waveshare_HF_clean.yaml.
 
 substitutions:
