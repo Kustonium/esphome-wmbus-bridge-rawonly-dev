@@ -5,6 +5,7 @@
 #ifdef USE_WMBUS_RADIO_LR1121
 
 #include "frame_length.h"
+#include "spectrum.h"
 
 #include "esphome/core/log.h"
 #include "esp_rom_sys.h"
@@ -1152,8 +1153,7 @@ bool LR1121::spectrum_read(float *dbm) {
   uint8_t a = 0, b = 0;
   if (!this->cmd_read_(OC_GET_RSSI_INST, {}, &a, 1) || !this->cmd_read_(OC_GET_RSSI_INST, {}, &b, 1))
     return false;
-  const float mw = (powf(10.0f, -(float) a / 20.0f) + powf(10.0f, -(float) b / 20.0f)) / 2.0f;
-  *dbm = 10.0f * log10f(mw);
+  *dbm = spectrum::mean_rssi_dbm(a, b);
   return true;
 }
 

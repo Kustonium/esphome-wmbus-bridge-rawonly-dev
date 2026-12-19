@@ -23,6 +23,13 @@ included in ESPHome firmware and are only run by CI or a local host compiler.
 The GitHub workflow at `.github/workflows/ci.yml` compiles and runs these tests
 on Ubuntu.
 
+## SX1262 Spectrum Scanner
+
+`tests/host/test_sx1262_spectrum.cpp` runs the real SX1262 driver against a
+simulated chip (`tests/host/radio_stubs/` stands in for ESPHome and ESP-IDF). It
+checks the commands and the wait of every scan point, and that after a scan every
+setting of the chip is the one it had before, in all listen modes.
+
 ## T1 3-of-6 Repair Simulator
 
 `tests/host/sim_t1_repair.cpp` checks `repair3of6_format_a()` (in
