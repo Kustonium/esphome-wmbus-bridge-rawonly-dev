@@ -11,6 +11,16 @@
 
 ---
 
+## S1: więcej naprawionych słabych ramek
+
+- **Naprawianych jest do 7 złych bitów na blok (było 5), jeśli są rozrzucone.** Powyżej 5 w żadnych 8 kolejnych bitach nie może ich być więcej niż 2. Słaby sygnał psuje pojedyncze bity w całym bloku; zakłócenie albo dwa liczniki nadające naraz zostawiają skupisko i taki blok jest odrzucany jak dotąd.
+- Na dobie ramek S1 z jednej płytki (328 przyjętych) daje to 45 ramek więcej, ok. 14%.
+- Błędne ramki przyjęte w [symulatorze](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/tests/README_PL.md): 4 na 4 mln ramek z seriami 32 i 48 chipów, tyle samo co przy limicie 5 (sam limit 7: 114). Przy bardzo słabym sygnale (stopa błędów chipów 0,015) 5 na 1 mln zamiast żadnej.
+
+Zmiana w firmware tylko dla S1; T1 i C1 bez zmian.
+
+---
+
 ## LR1121: skaner widma
 
 - Nowa opcja **`spectrum_scanner: true`** (domyślnie `false`). Na polecenie z zakładki **Analizator widma** w dodatku Home Assistant płytka przemiata pasmo 868 MHz (filtr 29,3 kHz, do 201 punktów w 863–870 MHz) i publikuje najwyższy i średni poziom każdego punktu, po całych przebiegach i nie częściej niż co 250 ms. Dodatek rysuje widmo i wodospad i pokazuje liczniki nadające poza swoim kanałem. Tematy i limity: **[Skaner widma](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/CONFIG_REFERENCE_MINIMAL_PL.md#skaner-widma)**.
