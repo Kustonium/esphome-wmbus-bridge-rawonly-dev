@@ -2,6 +2,14 @@
 
 [English version](RELEASE_NOTES.md)
 
+## SX1262: szybszy powrót do nasłuchu po ramce
+
+- Przy `long_gfsk_packets: false` (domyślnie) płytka z SX1262 była głucha przez ok. 32 ms od początku każdej ramki: 20,4 ms stałego nagrania 255 bajtów, a potem ok. 11 ms do ponownego włączenia odbiornika, głównie na uśpieniach po 1 ms w oczekiwaniu na układ. Licznik, który nadał w tym czasie, przepadał niezależnie od siły sygnału. Zmierzone 2026-12-19 w bloku: z 86 mocnych ramek nadanych 12–32 ms po innej T-Beam odebrał 5, z nadanych później 98%. Dwa liczniki o prawie równym okresie potrafią trzymać się tak blisko godzinami i wtedy jeden z nich na godziny znika.
+- **Czas po nagraniu to teraz ok. 1,4 ms zamiast 11 ms** ([symulowany układ](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/tests/README_PL.md); na płytce jeszcze niezmierzone). Stałe 20,4 ms zostaje. W trakcie odbioru ramki nic się nie zmienia, więc czułość powinna zostać taka sama.
+- S1 i `long_gfsk_packets: true` też szybciej włączają odbiornik; sam odczyt ramki jest tam bez zmian.
+
+---
+
 ## SX1262: skaner widma
 
 - **`spectrum_scanner: true`** (domyślnie `false`) działa teraz także z `radio_type: SX1262`: to samo przemiatanie, tematy i limity co na LR1121, dla zakładki **Analizator widma** w dodatku Home Assistant. Wymaga `busy_pin`. CC1101 i SX1276 nadal odrzucają tę opcję. Patrz **[Skaner widma](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/CONFIG_REFERENCE_MINIMAL_PL.md#skaner-widma)**.

@@ -2,6 +2,14 @@
 
 [Polska wersja](RELEASE_NOTES_PL.md)
 
+## SX1262: listens again sooner after a frame
+
+- With `long_gfsk_packets: false` (the default) an SX1262 board was deaf for about 32 ms from the start of every frame: 20.4 ms of the fixed 255-byte capture, then about 11 ms until the receiver was armed again, mostly 1 ms sleeps while waiting for the chip. A meter that sent in that time was lost, however strong. Measured on 2026-12-19 in a block of flats: of 86 strong frames sent 12–32 ms after another one, a T-Beam received 5; of those sent later, 98%. Two meters with almost the same interval can stay that close for hours, so one of them disappears for hours.
+- **The time after the capture is now about 1.4 ms instead of 11 ms** ([simulated chip](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/tests/README.md); not yet measured on a board). The fixed 20.4 ms stays. Nothing changes while a frame is being received, so sensitivity should stay the same.
+- S1 and `long_gfsk_packets: true` also arm the receiver faster; reading a frame there is unchanged.
+
+---
+
 ## SX1262: spectrum scanner
 
 - **`spectrum_scanner: true`** (default `false`) now also works with `radio_type: SX1262`: the same sweep, topics and limits as on the LR1121, for the Home Assistant add-on's **Spectrum analyzer** tab. It needs `busy_pin`. CC1101 and SX1276 still refuse the option. See **[Spectrum scanner](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/CONFIG_REFERENCE_MINIMAL.md#spectrum-scanner)**.

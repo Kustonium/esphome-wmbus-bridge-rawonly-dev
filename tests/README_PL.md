@@ -28,6 +28,10 @@ symulowanym układzie (`tests/host/radio_stubs/` zastępuje ESPHome i ESP-IDF).
 Sprawdza polecenia i czas oczekiwania w każdym punkcie skanu oraz to, że po skanie
 każde ustawienie układu jest takie jak przed nim, we wszystkich trybach nasłuchu.
 
+`tests/host/test_sx1262_rearm.cpp` na tym samym symulowanym układzie mierzy, jak
+długo odbiornik jest głuchy po ramce, od RX_DONE do następnego SetRx, i sprawdza,
+czy ramka jest odczytana bez zmian.
+
 ## Symulator naprawy 3 z 6 dla T1
 
 `tests/host/sim_t1_repair.cpp` sprawdza `repair3of6_format_a()` (w

@@ -498,10 +498,11 @@ void SX1262::log_s1_frame_start_(const std::vector<uint8_t> &raw) {
 void SX1262::wait_while_busy_() {
   if (this->busy_pin_ == nullptr)
     return;
-  if (this->spectrum_active_) {
-    // As in the LR1121 driver: the 1 ms sleep below would cost several ms per
-    // scan point, and BUSY falls within microseconds. The scan loop yields once
-    // per point, so the idle task still runs.
+  if (this->busy_fast_) {
+    // BUSY falls within microseconds, but the sleep below lasts until the next
+    // 1 ms tick: several ms per scan point, and about 10 ms after every frame
+    // before the receiver listened again. Both callers sleep by themselves (once
+    // per point, or waiting for the next frame), so the idle task still runs.
     for (int i = 0; i < 100 && this->busy_pin_->digital_read(); i++)
       esp_rom_delay_us(5);
   }
@@ -843,6 +844,7 @@ void SX1262::configure_irq_params_() {
 // After RX_DONE, reads payload length + start pointer, loads rx_buffer_, caches RSSI.
 // ---------------------------------------------------------------------------
 bool SX1262::load_rx_buffer_() {
+  FastBusy fast(this->busy_fast_);
   if (!this->has_rx_done_())
     return false;
 
@@ -863,8 +865,9 @@ bool SX1262::load_rx_buffer_() {
   this->delegate_->transfer(CMD_READ_BUFFER);
   this->delegate_->transfer(start_ptr);
   (void) this->delegate_->transfer(0x00);
-  for (size_t i = 0; i < this->rx_buffer_.size(); i++)
-    this->rx_buffer_[i] = this->delegate_->transfer(0x00);
+  // One block instead of 255 single-byte transfers: each of those costs far more
+  // than its 4 us on the wire. Same bytes on the bus (the buffer is all zeros).
+  this->delegate_->transfer(this->rx_buffer_.data(), this->rx_buffer_.size());
   this->delegate_->end_transaction();
   this->wait_while_busy_();
 
@@ -1802,6 +1805,7 @@ void SX1262::log_reg_status() {
 // restart_rx: re-arm the receiver for the next WMBus frame.
 // ---------------------------------------------------------------------------
 void SX1262::restart_rx() {
+  FastBusy fast(this->busy_fast_);
   if (this->listen_mode_ == LISTEN_MODE_S1) {
     this->set_s1_sync_word_();
     this->cmd_write_(CMD_CLEAR_IRQ_STATUS, {0xFF, 0xFF});
@@ -1966,7 +1970,7 @@ static constexpr uint32_t SPECTRUM_BR = (XTAL_FREQ * 32UL) / 9600UL;
 static constexpr uint32_t SPECTRUM_FDEV = (uint32_t) ((5000ULL << 25) / XTAL_FREQ);
 
 uint32_t SX1262::spectrum_begin() {
-  this->spectrum_active_ = true;
+  this->busy_fast_ = true;
   // STDBY_XOSC keeps the crystal or TCXO running between the points.
   this->cmd_write_(CMD_SET_STANDBY, {STANDBY_XOSC});
   this->cmd_write_(CMD_SET_MODULATION_PARAMS,
@@ -2008,7 +2012,7 @@ bool SX1262::spectrum_read(float *dbm) {
 }
 
 void SX1262::spectrum_end() {
-  this->spectrum_active_ = false;
+  this->busy_fast_ = false;
   // Everything the scan changed, from the same values as setup(): frequency and
   // modulation here, interrupts, sync word and RX in restart_rx(). RX gain, the
   // GFSK register fixes, TCXO and calibration were not touched.
