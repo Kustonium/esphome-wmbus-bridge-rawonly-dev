@@ -273,7 +273,16 @@ class SX1262 : public RadioTransceiver {
   uint32_t rx_fdev_{0};
   uint8_t rx_bw_{0};
 
-  bool spectrum_active_{false};  // scanning: wait_while_busy_() polls fast
+  // wait_while_busy_() looks at BUSY every 5 us first instead of sleeping 1 ms:
+  // while scanning, and between the end of a frame and the next SetRx (the
+  // receiver is deaf there). Never while a frame is being streamed.
+  bool busy_fast_{false};
+  struct FastBusy {
+    explicit FastBusy(bool &flag) : flag(flag), before(flag) { flag = true; }
+    ~FastBusy() { this->flag = this->before; }
+    bool &flag;
+    bool before;
+  };
   int64_t spectrum_rx_us_{0};    // when the receiver was started at this point
 
   std::vector<uint8_t> rx_buffer_{};

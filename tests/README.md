@@ -30,6 +30,10 @@ simulated chip (`tests/host/radio_stubs/` stands in for ESPHome and ESP-IDF). It
 checks the commands and the wait of every scan point, and that after a scan every
 setting of the chip is the one it had before, in all listen modes.
 
+`tests/host/test_sx1262_rearm.cpp` uses the same simulated chip to measure how
+long the receiver stays deaf after a frame, from RX_DONE to the next SetRx, and
+checks that the frame is read unchanged.
+
 ## T1 3-of-6 Repair Simulator
 
 `tests/host/sim_t1_repair.cpp` checks `repair3of6_format_a()` (in

@@ -20,6 +20,7 @@ class SPIDelegate {
   virtual ~SPIDelegate() = default;
   virtual void begin_transaction() = 0;
   virtual uint8_t transfer(uint8_t data) = 0;
+  virtual void transfer(uint8_t *ptr, size_t length) = 0;
   virtual void end_transaction() = 0;
 };
 template<SPIBitOrder, SPIClockPolarity, SPIClockPhase, SPIDataRate> class SPIDevice {

@@ -4,6 +4,7 @@
 #pragma once
 #include <cstdint>
 extern int64_t fake_now_us;
+extern int fake_sleeps;
 namespace esphome {
 namespace gpio {
 enum InterruptType : uint8_t { INTERRUPT_RISING_EDGE = 1, INTERRUPT_FALLING_EDGE = 2 };
@@ -17,6 +18,9 @@ class InternalGPIOPin {
   template<typename T> void attach_interrupt(void (*)(T *), T *, gpio::InterruptType) {}
 };
 inline uint32_t millis() { return (uint32_t) (fake_now_us / 1000); }
-inline void delay(uint32_t ms) { fake_now_us += (int64_t) ms * 1000; }
+inline void delay(uint32_t ms) {
+  fake_sleeps++;
+  fake_now_us += (int64_t) ms * 1000;
+}
 inline void delayMicroseconds(uint32_t us) { fake_now_us += us; }
 }  // namespace esphome
