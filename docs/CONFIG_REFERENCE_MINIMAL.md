@@ -246,8 +246,8 @@ wmbus_radio:
   The board publishes only whole sweeps: after the first one that ends at least
   250 ms after the previous message. It gives, for every point, the highest level
   and the mean (in mW) since then. Measured on the LR1121 with 101 points: 205 ms
-  per sweep, so a message with two sweeps about every 410 ms. The SX1262 has not
-  been timed on a board yet; the log line at the end of a scan gives its time.
+  per sweep, so a message with two sweeps about every 410 ms. The SX1262 takes
+  about the same, 203 ms. The log line at the end of a scan gives the time.
 - Needs `busy_pin`. Not with `repeater: true` (the scanner needs MQTT), not on
   CC1101 and SX1276.
 

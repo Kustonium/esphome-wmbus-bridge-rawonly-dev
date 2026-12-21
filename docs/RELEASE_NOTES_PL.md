@@ -5,7 +5,8 @@
 ## SX1262: szybszy powrót do nasłuchu po ramce
 
 - Przy `long_gfsk_packets: false` (domyślnie) płytka z SX1262 była głucha przez ok. 32 ms od początku każdej ramki: 20,4 ms stałego nagrania 255 bajtów, a potem ok. 11 ms do ponownego włączenia odbiornika, głównie na uśpieniach po 1 ms w oczekiwaniu na układ. Licznik, który nadał w tym czasie, przepadał niezależnie od siły sygnału. Zmierzone 2026-12-19 w bloku: z 86 mocnych ramek nadanych 12–32 ms po innej T-Beam odebrał 5, z nadanych później 98%. Dwa liczniki o prawie równym okresie potrafią trzymać się tak blisko godzinami i wtedy jeden z nich na godziny znika.
-- **Czas po nagraniu to teraz ok. 1,4 ms zamiast 11 ms** ([symulowany układ](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/tests/README_PL.md); na płytce jeszcze niezmierzone). Stałe 20,4 ms zostaje. W trakcie odbioru ramki nic się nie zmienia, więc czułość powinna zostać taka sama.
+- **Czas po nagraniu to teraz ok. 1,4 ms zamiast 11 ms** ([symulowany układ](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/tests/README_PL.md)). Stałe 20,4 ms zostaje. W trakcie odbioru ramki nic się nie zmienia.
+- **Zmierzone na płytce 2026-12-21** (XIAO ESP32-S3 + SX1262, wzorzec: płytka z SX1276, ok. 4 godziny przed aktualizacją i 4 godziny po niej): z ramek nadanych 25–32 ms po innej odebrała przed zmianą 0 z 17, a po zmianie 10 z 10 (9 z tych 10 od jednej pary liczników). Najkrótszy odstęp, po którym odebrała ramkę, spadł z 32 ms do ok. 25 ms. Z ramek nadanych ponad 40 ms po innej odebrała 93% przed zmianą i 93% po niej, więc zwykły odbiór się nie pogorszył. Ramka, która zaczyna się wcześniej niż ok. 25 ms po innej, nadal przepada.
 - S1 i `long_gfsk_packets: true` też szybciej włączają odbiornik; sam odczyt ramki jest tam bez zmian.
 
 ---
@@ -15,7 +16,7 @@
 - **`spectrum_scanner: true`** (domyślnie `false`) działa teraz także z `radio_type: SX1262`: to samo przemiatanie, tematy i limity co na LR1121, dla zakładki **Analizator widma** w dodatku Home Assistant. Wymaga `busy_pin`. CC1101 i SX1276 nadal odrzucają tę opcję. Patrz **[Skaner widma](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/CONFIG_REFERENCE_MINIMAL_PL.md#skaner-widma)**.
 - **W trakcie skanu ta płytka nie odbiera ramek**; kończy po zadanym czasie (10–900 s) albo na stop i sama wraca do odbioru.
 - Odbiór ramek się nie zmienia. Z wyłączoną opcją płytka z SX1262 publikuje raz `{"available":false}` na `wmbus/<topic_name>/spectrum/state`, tak jak LR1121.
-- Sprawdzone na razie testami na komputerze z symulowanym układem: po skanie każde ustawienie jest takie jak przed nim, we wszystkich trybach nasłuchu. Na płytce jeszcze nieuruchomione, więc czas jednego przebiegu nie jest znany; podaje go linia logu na końcu skanu.
+- Testy na komputerze z symulowanym układem sprawdzają, że po skanie każde ustawienie jest takie jak przed nim, we wszystkich trybach nasłuchu. Zmierzone na płytce 2026-12-21 (XIAO ESP32-S3 + SX1262, 101 punktów): **ok. 203 ms na przebieg**, tyle co na LR1121 (205 ms); po skanie płytka wróciła do odbioru bez restartu.
 
 ---
 
