@@ -256,8 +256,8 @@ wmbus_radio:
   co najmniej 250 ms po poprzedniej wiadomości. Podaje dla każdego punktu
   najwyższy poziom i średnią (w mW) od tamtej pory. Zmierzone na LR1121 przy
   101 punktach: 205 ms na przebieg, czyli wiadomość z dwoma przebiegami co ok.
-  410 ms. Na SX1262 czas nie był jeszcze mierzony na płytce; podaje go linia logu
-  na końcu skanu.
+  410 ms. SX1262 potrzebuje prawie tyle samo, 203 ms. Czas podaje linia logu na
+  końcu skanu.
 - Wymaga `busy_pin`. Nie razem z `repeater: true` (skaner potrzebuje MQTT), nie na
   CC1101 i SX1276.
 
