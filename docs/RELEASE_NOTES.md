@@ -8,7 +8,7 @@
 - Its narrowest filter is **58 kHz** (29.3 kHz on the other two), so transmitters look wider and the noise is about 3 dB higher. Good enough to see that a meter sends off its channel.
 - **During a scan that board receives no frames**; it ends after the requested time (10–900 s) or a stop and goes back to reception by itself. Every register the scan changes is read back afterwards; if one does not return to its value, the radio is reset and set up again, so a lost register write does not leave the board deaf.
 - Frame reception is unchanged. With the option off, a CC1101 board publishes once `{"available":false}` on `wmbus/<topic_name>/spectrum/state`.
-- Checked so far by [host tests](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/tests/README.md) with a simulated chip, in all listen modes and with lost register writes. Not yet run on a board.
+- Checked so far by [host tests](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/tests/README.md) with a simulated chip, in all listen modes and with lost register writes. **Run on a board on 2026-12-22** (ESP32-C3 + CC1101, 868.0–869.0 MHz, a 5-minute scan): an even noise floor of about −107 dBm, the T1/C1 meters clearly above it, no mirror copies seen; after the scan the board went back to reception without a restart. The time per point was not measured.
 
 ---
 

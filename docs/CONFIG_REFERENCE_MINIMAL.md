@@ -252,10 +252,11 @@ wmbus_radio:
   `repeater: true` (the scanner needs MQTT), not on SX1276.
 - **CC1101**: its narrowest filter is 58 kHz, twice as wide, so transmitters look
   wider, two that are close together merge, and the noise is about 3 dB higher.
-  By the TI documents one point takes about 2 ms, as on the other two; not yet
-  measured on a board. A strong transmitter can also show a weaker copy of itself
+  By the TI documents one point takes about 2 ms, as on the other two; on a board
+  only the whole scan was checked, not the time per point. A strong transmitter can also show a weaker copy of itself
   about 0.3 MHz away (the mirror channel of the receiver, about 31 dB down in the
-  datasheet).
+  datasheet). In the first scan on a board (2026-12-22) the noise floor was about
+  −107 dBm and no such copies showed up.
 
 Topics (`<t>` = `topic_name`):
 

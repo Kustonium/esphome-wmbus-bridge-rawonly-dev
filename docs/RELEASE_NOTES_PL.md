@@ -8,7 +8,7 @@
 - Jego najwęższy filtr ma **58 kHz** (na pozostałych dwóch 29,3 kHz), więc nadajniki wyglądają na szersze, a szum jest o ok. 3 dB wyżej. Do zobaczenia, że licznik nadaje poza swoim kanałem, wystarcza.
 - **W trakcie skanu ta płytka nie odbiera ramek**; kończy po zadanym czasie (10–900 s) albo na stop i sama wraca do odbioru. Każdy rejestr zmieniony przez skan jest potem sprawdzany odczytem; jeśli któryś nie wróci do swojej wartości, radio jest resetowane i ustawiane od nowa, więc zgubiony zapis rejestru nie zostawi głuchej płytki.
 - Odbiór ramek się nie zmienia. Z wyłączoną opcją płytka z CC1101 publikuje raz `{"available":false}` na `wmbus/<topic_name>/spectrum/state`.
-- Sprawdzone na razie [testami na komputerze](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/tests/README_PL.md) z symulowanym układem, we wszystkich trybach nasłuchu i z gubionymi zapisami rejestrów. Na płytce jeszcze nieuruchomione.
+- Sprawdzone na razie [testami na komputerze](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/tests/README_PL.md) z symulowanym układem, we wszystkich trybach nasłuchu i z gubionymi zapisami rejestrów. **Uruchomione na płytce 22.12.2026** (ESP32-C3 + CC1101, 868,0–869,0 MHz, skan 5-minutowy): równy szum ok. −107 dBm, liczniki T1/C1 wyraźnie nad nim, kopii lustrzanych nie widać; po skanie płytka wróciła do odbioru bez restartu. Czasu na punkt nie mierzono.
 
 ---
 
