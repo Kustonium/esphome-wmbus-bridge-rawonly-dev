@@ -263,9 +263,10 @@ wmbus_radio:
 - **CC1101**: jego najwęższy filtr ma 58 kHz, dwa razy więcej, więc nadajniki
   wyglądają na szersze, dwa położone blisko siebie zlewają się w jeden, a szum
   jest o ok. 3 dB wyżej. Według dokumentów TI jeden punkt zajmuje ok. 2 ms, tyle
-  co na pozostałych dwóch; na płytce jeszcze niezmierzone. Mocny nadajnik może też
+  co na pozostałych dwóch; na płytce sprawdzony był cały skan, nie czas na punkt. Mocny nadajnik może też
   pokazać słabszą kopię samego siebie ok. 0,3 MHz obok (kanał lustrzany
-  odbiornika, w karcie katalogowej ok. 31 dB niżej).
+  odbiornika, w karcie katalogowej ok. 31 dB niżej). W pierwszym skanie na płytce
+  (22.12.2026) szum wynosił ok. −107 dBm, a takich kopii nie było.
 
 Tematy (`<t>` = `topic_name`):
 
