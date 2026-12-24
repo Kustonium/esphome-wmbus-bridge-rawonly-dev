@@ -2,6 +2,15 @@
 
 [Polska wersja](RELEASE_NOTES_PL.md)
 
+## CC1101: comes back by itself after a reset of the radio chip
+
+- **If the CC1101 loses its settings while the board is running, for example after a short dip of its supply, the board now sets it up again by itself**, at the latest 5 seconds later. Until now it stayed on its factory settings: it reported that it was receiving, but on 800 MHz, so not one frame came in until the board was restarted. Wi-Fi, MQTT and the log looked normal.
+- The log then says **`CC1101: the radio chip lost its settings (reset #1 since boot)`**. If this repeats, check the 3.3 V supply and the wiring of the module. See **[Radio is active, but there are no `Have data` lines](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/TROUBLESHOOTING.md#12-radio-is-active-but-there-are-no-have-data-lines)**.
+- The fault was reproduced on a board on 2026-12-24 by resetting the chip on purpose. How often it happens by itself is not known. **With the fix, the same board had all its settings back within about 10 ms and received the next frame a second later, without a restart.** [Host tests](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/tests/README.md) with a simulated chip check it in all listen modes and during a spectrum scan.
+- Reception is otherwise unchanged: two more registers are read each time the receiver is armed. SX1276, SX1262 and LR1121 do not have this yet.
+
+---
+
 ## Examples: restart button
 
 - Every [board example](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/tree/main/examples) now has a **Restart** button, so a board can be restarted from Home Assistant without unplugging it. To add it to your own file, paste this at the left edge; if the file already has `button:`, add only the last two lines under it:

@@ -127,6 +127,18 @@ jobs:
             -o build/test_cc1101_spectrum
           ./build/test_cc1101_spectrum
 
+      # A CC1101 that loses its settings while running must get them back.
+      - name: Test CC1101 recovery after a chip reset
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Wno-unused-parameter \
+            -Itests/host/radio_stubs -Itests/host -Icomponents/wmbus_radio \
+            tests/host/test_cc1101_reset.cpp \
+            components/wmbus_radio/transceiver_cc1101.cpp \
+            components/wmbus_radio/transceiver.cpp \
+            components/wmbus_radio/decode3of6.cpp \
+            -o build/test_cc1101_reset
+          ./build/test_cc1101_reset
+
       - name: Test how fast the SX1262 listens again after a frame
         run: |
           g++ -std=c++17 -Wall -Wextra -Wno-unused-parameter \
