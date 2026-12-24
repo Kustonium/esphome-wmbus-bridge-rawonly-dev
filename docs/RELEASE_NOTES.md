@@ -11,6 +11,20 @@
 
 ---
 
+## Examples: restart button
+
+- Every [board example](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/tree/main/examples) now has a **Restart** button, so a board can be restarted from Home Assistant without unplugging it. To add it to your own file, paste this at the left edge; if the file already has `button:`, add only the last two lines under it:
+
+```yaml
+button:
+  - platform: restart
+    name: "Restart"
+```
+
+- The repeater nodes in `examples/repeater-espnow` are unchanged.
+
+---
+
 ## CC1101: spectrum scanner
 
 - **`spectrum_scanner: true`** (default `false`) now also works with `radio_type: CC1101`: the same sweep, topics and limits as on the LR1121 and SX1262, for the Home Assistant add-on's **Spectrum analyzer** tab. SX1276 still refuses the option. See **[Spectrum scanner](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/CONFIG_REFERENCE_MINIMAL.md#spectrum-scanner)**.

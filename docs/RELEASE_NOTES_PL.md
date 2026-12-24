@@ -11,6 +11,20 @@
 
 ---
 
+## Przykłady: przycisk restartu
+
+- Każdy [przykład dla płytki](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/tree/main/examples) ma teraz przycisk **Restart**, więc płytkę można zrestartować z Home Assistant bez wyciągania wtyczki. Żeby dodać go do własnego pliku, wklej to od lewej krawędzi; jeśli plik ma już `button:`, dopisz pod nim tylko dwie ostatnie linie:
+
+```yaml
+button:
+  - platform: restart
+    name: "Restart"
+```
+
+- Węzły przedłużacza w `examples/repeater-espnow` są bez zmian.
+
+---
+
 ## CC1101: skaner widma
 
 - **`spectrum_scanner: true`** (domyślnie `false`) działa teraz także z `radio_type: CC1101`: to samo przemiatanie, tematy i limity co na LR1121 i SX1262, dla zakładki **Analizator widma** w dodatku Home Assistant. SX1276 nadal odrzuca tę opcję. Patrz **[Skaner widma](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/CONFIG_REFERENCE_MINIMAL_PL.md#skaner-widma)**.

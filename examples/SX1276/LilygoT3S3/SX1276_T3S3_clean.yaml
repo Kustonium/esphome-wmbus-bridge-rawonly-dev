@@ -73,6 +73,10 @@ time:
   - platform: homeassistant
     id: ha_time
 
+button:
+  - platform: restart
+    name: "Restart"
+
 wmbus_radio:
   radio_type: SX1276
   spi_id: spi_lora
