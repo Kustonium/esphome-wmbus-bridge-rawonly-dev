@@ -2,6 +2,15 @@
 
 [English version](RELEASE_NOTES.md)
 
+## CC1101: sam wraca po resecie układu radiowego
+
+- **Jeśli CC1101 straci ustawienia w trakcie pracy, na przykład po krótkim spadku zasilania, płytka sama ustawi go od nowa**, najpóźniej po 5 sekundach. Dotąd zostawał na ustawieniach fabrycznych: zgłaszał, że odbiera, ale na 800 MHz, więc do restartu płytki nie przychodziła ani jedna ramka. Wi-Fi, MQTT i log wyglądały normalnie.
+- W logu pojawia się wtedy **`CC1101: the radio chip lost its settings (reset #1 since boot)`** (z `log_language: pl`: `uklad radiowy stracil ustawienia`). Jeśli to się powtarza, sprawdź zasilanie 3,3 V i połączenia modułu. Patrz **[Radio jest aktywne, ale nie ma linii `Have data`](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/TROUBLESHOOTING_PL.md#12-radio-jest-aktywne-ale-nie-ma-linii-have-data)**.
+- Błąd odtworzono na płytce 24.12.2026, resetując układ celowo. Nie wiadomo, jak często zdarza się sam. Poprawkę sprawdzają [testy na komputerze](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/tests/README_PL.md) z symulowanym układem, we wszystkich trybach nasłuchu i w trakcie skanu widma; na płytce jeszcze nie była uruchomiona.
+- Poza tym odbiór się nie zmienia: przy każdym włączeniu odbiornika czytane są dwa rejestry więcej. SX1276, SX1262 i LR1121 jeszcze tego nie mają.
+
+---
+
 ## CC1101: skaner widma
 
 - **`spectrum_scanner: true`** (domyślnie `false`) działa teraz także z `radio_type: CC1101`: to samo przemiatanie, tematy i limity co na LR1121 i SX1262, dla zakładki **Analizator widma** w dodatku Home Assistant. SX1276 nadal odrzuca tę opcję. Patrz **[Skaner widma](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/CONFIG_REFERENCE_MINIMAL_PL.md#skaner-widma)**.
