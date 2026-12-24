@@ -90,6 +90,11 @@ time:
   - platform: homeassistant
     id: ha_time
 
+# Restart button in Home Assistant / Przycisk restartu w Home Assistant
+button:
+  - platform: restart
+    name: "Restart"
+
 # EN: Pinout based on LILYGO T3 V3.0 SX1276 TCXO documentation.
 # PL: Pinout na podstawie dokumentacji LILYGO T3 V3.0 SX1276 TCXO.
 #

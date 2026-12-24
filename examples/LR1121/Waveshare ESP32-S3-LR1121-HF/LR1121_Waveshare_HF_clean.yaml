@@ -74,6 +74,10 @@ time:
   - platform: homeassistant
     id: ha_time
 
+button:
+  - platform: restart
+    name: "Restart"
+
 sensor:
   - platform: uptime
     name: "Uptime"

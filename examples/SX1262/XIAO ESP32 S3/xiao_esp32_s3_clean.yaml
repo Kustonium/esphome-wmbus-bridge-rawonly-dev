@@ -65,6 +65,10 @@ time:
   - platform: homeassistant
     id: ha_time
 
+button:
+  - platform: restart
+    name: "Restart"
+
 spi:
   clk_pin: GPIO7
   miso_pin: GPIO8

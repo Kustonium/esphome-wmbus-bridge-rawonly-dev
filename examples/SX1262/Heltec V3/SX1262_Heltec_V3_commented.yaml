@@ -82,6 +82,11 @@ time:
   - platform: homeassistant
     id: ha_time
 
+# Restart button in Home Assistant / Przycisk restartu w Home Assistant
+button:
+  - platform: restart
+    name: "Restart"
+
 # Heltec V3 Vext power switch. Active-low, keep always ON.
 switch:
   - platform: gpio

@@ -148,6 +148,11 @@ time:
   - platform: homeassistant
     id: ha_time
 
+# Restart button in Home Assistant / Przycisk restartu w Home Assistant
+button:
+  - platform: restart
+    name: "Restart"
+
 # Device telemetry, same block the XIAO example carries. These become Home
 # Assistant entities, which is what makes them reach InfluxDB and Grafana - the
 # wmbus diagnostics themselves go out over MQTT topics instead

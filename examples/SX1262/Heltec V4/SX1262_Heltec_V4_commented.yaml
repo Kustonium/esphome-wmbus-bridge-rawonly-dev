@@ -89,6 +89,11 @@ time:
   - platform: homeassistant
     id: ha_time
 
+# Restart button in Home Assistant / Przycisk restartu w Home Assistant
+button:
+  - platform: restart
+    name: "Restart"
+
 # Optional basic ESP diagnostics.
 debug:
 

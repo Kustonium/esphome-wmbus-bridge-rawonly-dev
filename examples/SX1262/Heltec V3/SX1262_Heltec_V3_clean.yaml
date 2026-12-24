@@ -79,6 +79,10 @@ time:
   - platform: homeassistant
     id: ha_time
 
+button:
+  - platform: restart
+    name: "Restart"
+
 wmbus_radio:
   radio_type: SX1262
   cs_pin: GPIO8
