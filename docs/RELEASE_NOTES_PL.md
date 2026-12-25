@@ -2,6 +2,15 @@
 
 [English version](RELEASE_NOTES.md)
 
+## SX1276: sam wraca po resecie układu radiowego
+
+- **Jeśli SX1276 straci ustawienia w trakcie pracy, na przykład po krótkim spadku zasilania, płytka sama ustawi go od nowa**, najpóźniej po 5 sekundach. Dotąd zostawał na ustawieniach fabrycznych: odbierał, ale na 434 MHz, więc do restartu płytki nie przychodziła ani jedna ramka. Wi-Fi, MQTT i log wyglądały normalnie.
+- W logu pojawia się wtedy **`SX1276: the radio chip lost its settings (reset #1 since boot)`** (z `log_language: pl`: `uklad radiowy stracil ustawienia`). Jeśli to się powtarza, sprawdź zasilanie 3,3 V i połączenia modułu. Patrz **[Radio jest aktywne, ale nie ma linii `Have data`](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/TROUBLESHOOTING_PL.md#12-radio-jest-aktywne-ale-nie-ma-linii-have-data)**.
+- Błąd odtworzono na płytce 25.12.2026 (LilyGO T3-S3), resetując układ celowo: ramki przestały przychodzić, a płytka obok odbierała je co 1-2 sekundy. Nie wiadomo, jak często zdarza się sam. **Z poprawką ta sama płytka odzyskała ustawienia w niecałe 0,1 s, a następna ramka przyszła 7 sekund po resecie, bez restartu.** [Testy na komputerze](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/tests/README_PL.md) z symulowanym układem sprawdzają ją we wszystkich trybach nasłuchu, także gdy układ zresetuje się ponownie w trakcie ustawiania.
+- Poza tym odbiór się nie zmienia: przy każdym włączeniu odbiornika czytany jest jeden rejestr więcej.
+
+---
+
 ## SX1262: sam wraca po resecie układu radiowego
 
 - **Jeśli SX1262 straci ustawienia w trakcie pracy, na przykład po krótkim spadku zasilania, płytka sama ustawi go od nowa**, najpóźniej po 5 sekundach. Dotąd układ zostawał w stanie czuwania, bo nikt nie włączał ponownie jego zegara (TCXO), i do restartu płytki nie przychodziła ani jedna ramka. Wi-Fi, MQTT i log wyglądały normalnie.
@@ -16,7 +25,7 @@
 - **Jeśli CC1101 straci ustawienia w trakcie pracy, na przykład po krótkim spadku zasilania, płytka sama ustawi go od nowa**, najpóźniej po 5 sekundach. Dotąd zostawał na ustawieniach fabrycznych: zgłaszał, że odbiera, ale na 800 MHz, więc do restartu płytki nie przychodziła ani jedna ramka. Wi-Fi, MQTT i log wyglądały normalnie.
 - W logu pojawia się wtedy **`CC1101: the radio chip lost its settings (reset #1 since boot)`** (z `log_language: pl`: `uklad radiowy stracil ustawienia`). Jeśli to się powtarza, sprawdź zasilanie 3,3 V i połączenia modułu. Patrz **[Radio jest aktywne, ale nie ma linii `Have data`](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/TROUBLESHOOTING_PL.md#12-radio-jest-aktywne-ale-nie-ma-linii-have-data)**.
 - Błąd odtworzono na płytce 24.12.2026, resetując układ celowo. Nie wiadomo, jak często zdarza się sam. **Z poprawką ta sama płytka odzyskała wszystkie ustawienia w ok. 10 ms, a następną ramkę odebrała po sekundzie, bez restartu.** [Testy na komputerze](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/tests/README_PL.md) z symulowanym układem sprawdzają ją we wszystkich trybach nasłuchu i w trakcie skanu widma.
-- Poza tym odbiór się nie zmienia: przy każdym włączeniu odbiornika czytane są dwa rejestry więcej. SX1276 i LR1121 jeszcze tego nie mają.
+- Poza tym odbiór się nie zmienia: przy każdym włączeniu odbiornika czytane są dwa rejestry więcej. LR1121 jeszcze tego nie ma.
 
 ---
 
