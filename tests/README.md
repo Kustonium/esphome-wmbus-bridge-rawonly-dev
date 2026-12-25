@@ -42,12 +42,13 @@ every register is back, in all listen modes. It also loses register writes durin
 the return, once and three times in a row, and checks that the radio still ends up
 on its own settings.
 
-## CC1101 Chip Reset
+## Chip Reset (CC1101, SX1262)
 
 `tests/host/test_cc1101_reset.cpp` sets the simulated CC1101 back to its reset
 values while the driver is running, during reception and during a scan, and checks
 that the next re-arm brings every register back, also when a write is lost. A
-healthy chip must not be set up again.
+healthy chip must not be set up again. `tests/host/test_sx1262_reset.cpp` does the
+same with the simulated SX1262, without lost writes.
 
 ## T1 3-of-6 Repair Simulator
 
