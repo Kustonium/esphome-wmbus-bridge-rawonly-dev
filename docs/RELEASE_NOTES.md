@@ -2,12 +2,21 @@
 
 [Polska wersja](RELEASE_NOTES_PL.md)
 
+## SX1262: comes back by itself after a reset of the radio chip
+
+- **If the SX1262 loses its settings while the board is running, for example after a short dip of its supply, the board now sets it up again by itself**, at the latest 5 seconds later. Until now the chip stayed in standby, because nothing switched on its clock (TCXO) again, and not one frame came in until the board was restarted. Wi-Fi, MQTT and the log looked normal.
+- The log then says **`SX1262: the radio chip lost its settings (reset #1 since boot)`**. If this repeats, check the 3.3 V supply and the wiring of the module. See **[Radio is active, but there are no `Have data` lines](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/TROUBLESHOOTING.md#12-radio-is-active-but-there-are-no-have-data-lines)**.
+- The fault was reproduced on a board on 2026-12-25 (XIAO ESP32-S3 + SX1262) by resetting the chip on purpose: not one frame for 6 minutes, while another board next to it kept receiving. How often it happens by itself is not known. **With the fix, the same board was receiving again within 0.1 s, and the next frame came in 2.4 seconds after the reset, without a restart.** [Host tests](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/tests/README.md) with a simulated chip check it in all listen modes and during a spectrum scan.
+- Reception is otherwise unchanged: one or two more registers are read each time the receiver is armed.
+
+---
+
 ## CC1101: comes back by itself after a reset of the radio chip
 
 - **If the CC1101 loses its settings while the board is running, for example after a short dip of its supply, the board now sets it up again by itself**, at the latest 5 seconds later. Until now it stayed on its factory settings: it reported that it was receiving, but on 800 MHz, so not one frame came in until the board was restarted. Wi-Fi, MQTT and the log looked normal.
 - The log then says **`CC1101: the radio chip lost its settings (reset #1 since boot)`**. If this repeats, check the 3.3 V supply and the wiring of the module. See **[Radio is active, but there are no `Have data` lines](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/TROUBLESHOOTING.md#12-radio-is-active-but-there-are-no-have-data-lines)**.
 - The fault was reproduced on a board on 2026-12-24 by resetting the chip on purpose. How often it happens by itself is not known. **With the fix, the same board had all its settings back within about 10 ms and received the next frame a second later, without a restart.** [Host tests](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/tests/README.md) with a simulated chip check it in all listen modes and during a spectrum scan.
-- Reception is otherwise unchanged: two more registers are read each time the receiver is armed. SX1276, SX1262 and LR1121 do not have this yet.
+- Reception is otherwise unchanged: two more registers are read each time the receiver is armed. SX1276 and LR1121 do not have this yet.
 
 ---
 

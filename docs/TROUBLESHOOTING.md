@@ -318,7 +318,7 @@ The board cannot tell by itself how it is wired. If you write the file yourself,
 schematic or the vendor documentation.
 
 If the board was receiving and then went silent, restart it. If the frames come back, the radio
-chip had probably lost its settings, for example after a short dip of its supply. A CC1101 board
+chip had probably lost its settings, for example after a short dip of its supply. A CC1101 or SX1262 board
 repairs this by itself and writes `the radio chip lost its settings` to the log. If you see that
 line again and again, check the 3.3 V supply and the wires to the module.
 
