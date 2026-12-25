@@ -319,8 +319,8 @@ Płytka sama nie rozpozna, jak jest połączona. Jeśli piszesz plik sam, sprawd
 dokumentację producenta.
 
 Jeśli płytka odbierała i nagle ucichła, zrestartuj ją. Jeśli ramki wrócą, układ radiowy
-prawdopodobnie stracił ustawienia, na przykład po krótkim spadku zasilania. Płytka z CC1101, SX1262 albo SX1276
-naprawia to sama i wpisuje do logu `the radio chip lost its settings` (z `log_language: pl`:
+prawdopodobnie stracił ustawienia, na przykład po krótkim spadku zasilania. Obecne wersje
+naprawiają to same i wpisują do logu `the radio chip lost its settings` (z `log_language: pl`:
 `uklad radiowy stracil ustawienia`). Jeśli ta linia się powtarza, sprawdź zasilanie 3,3 V i
 przewody do modułu.
 

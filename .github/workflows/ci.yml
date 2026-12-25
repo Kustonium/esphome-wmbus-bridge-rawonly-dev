@@ -163,6 +163,18 @@ jobs:
             -o build/test_sx1276_reset
           ./build/test_sx1276_reset
 
+      # The same for the LR1121 (behind its compile gate).
+      - name: Test LR1121 recovery after a chip reset
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Wno-unused-parameter -DUSE_WMBUS_RADIO_LR1121 \
+            -Itests/host/radio_stubs -Itests/host -Icomponents/wmbus_radio \
+            tests/host/test_lr1121_reset.cpp \
+            components/wmbus_radio/transceiver_lr1121.cpp \
+            components/wmbus_radio/transceiver.cpp \
+            components/wmbus_radio/decode3of6.cpp \
+            -o build/test_lr1121_reset
+          ./build/test_lr1121_reset
+
       - name: Test how fast the SX1262 listens again after a frame
         run: |
           g++ -std=c++17 -Wall -Wextra -Wno-unused-parameter \

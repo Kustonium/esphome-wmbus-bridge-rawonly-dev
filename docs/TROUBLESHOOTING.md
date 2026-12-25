@@ -318,8 +318,8 @@ The board cannot tell by itself how it is wired. If you write the file yourself,
 schematic or the vendor documentation.
 
 If the board was receiving and then went silent, restart it. If the frames come back, the radio
-chip had probably lost its settings, for example after a short dip of its supply. A CC1101, SX1262 or SX1276 board
-repairs this by itself and writes `the radio chip lost its settings` to the log. If you see that
+chip had probably lost its settings, for example after a short dip of its supply. Current
+versions repair this by themselves and write `the radio chip lost its settings` to the log. If you see that
 line again and again, check the 3.3 V supply and the wires to the module.
 
 ## 13. Frames arrive, but few of them - and every RSSI sits in a narrow band

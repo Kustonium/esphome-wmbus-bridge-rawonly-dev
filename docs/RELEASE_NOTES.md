@@ -2,6 +2,15 @@
 
 [Polska wersja](RELEASE_NOTES_PL.md)
 
+## LR1121: comes back by itself after a reset of the radio chip
+
+- **If the LR1121 loses its settings while the board is running, for example after a short dip of its supply, the board now sets it up again by itself**, at the latest 5 seconds later. Until now the chip stayed in standby, because nothing switched on its clock (TCXO) again, and not one frame came in until the board was restarted. Wi-Fi, MQTT and the log looked normal.
+- The log then says **`LR1121: the radio chip lost its settings (reset #1 since boot, source 1)`**. If this repeats, check the 3.3 V supply and the wiring of the module. See **[Radio is active, but there are no `Have data` lines](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/TROUBLESHOOTING.md#12-radio-is-active-but-there-are-no-have-data-lines)**.
+- The fault was reproduced on a board on 2026-12-25 (Waveshare ESP32-S3-LR1121-HF) by resetting the chip on purpose: no more frames, while two boards next to it kept receiving. How often it happens by itself is not known. **With the fix, the same board was receiving again in less than a second, and the next frame came in 1.1 seconds after the reset, without a restart.** [Host tests](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/tests/README.md) with a simulated chip check it in all listen modes and during a spectrum scan.
+- Reception is otherwise unchanged: the status of the chip is read once more each time the receiver is armed. All four radio chips have this now.
+
+---
+
 ## SX1276: comes back by itself after a reset of the radio chip
 
 - **If the SX1276 loses its settings while the board is running, for example after a short dip of its supply, the board now sets it up again by itself**, at the latest 5 seconds later. Until now it stayed on its factory settings: it was receiving, but on 434 MHz, so not one frame came in until the board was restarted. Wi-Fi, MQTT and the log looked normal.
@@ -25,7 +34,7 @@
 - **If the CC1101 loses its settings while the board is running, for example after a short dip of its supply, the board now sets it up again by itself**, at the latest 5 seconds later. Until now it stayed on its factory settings: it reported that it was receiving, but on 800 MHz, so not one frame came in until the board was restarted. Wi-Fi, MQTT and the log looked normal.
 - The log then says **`CC1101: the radio chip lost its settings (reset #1 since boot)`**. If this repeats, check the 3.3 V supply and the wiring of the module. See **[Radio is active, but there are no `Have data` lines](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/TROUBLESHOOTING.md#12-radio-is-active-but-there-are-no-have-data-lines)**.
 - The fault was reproduced on a board on 2026-12-24 by resetting the chip on purpose. How often it happens by itself is not known. **With the fix, the same board had all its settings back within about 10 ms and received the next frame a second later, without a restart.** [Host tests](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/tests/README.md) with a simulated chip check it in all listen modes and during a spectrum scan.
-- Reception is otherwise unchanged: two more registers are read each time the receiver is armed. LR1121 does not have this yet.
+- Reception is otherwise unchanged: two more registers are read each time the receiver is armed.
 
 ---
 
