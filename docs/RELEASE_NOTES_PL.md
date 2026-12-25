@@ -30,6 +30,7 @@ button:
     name: "Restart"
 ```
 
+- **Dwie płytki lub więcej na jednym brokerze:** przykłady mają teraz w `mqtt:` linię `discovery_unique_id_generator: mac`. Bez niej Home Assistant rozróżnia encje z MQTT tylko po nazwie, więc **Restart**, **Uptime** albo **WiFi RSSI** drugiej płytki w ogóle się nie pojawia (zauważone 25.12.2026 przy dwóch płytkach). We własnym pliku dopisz tę linię w `mqtt:` na każdej płytce. Encje, które płytka już miała, mogą się wtedy pojawić drugi raz z nowym identyfikatorem; stare, niedostępne usuń.
 - Węzły przedłużacza w `examples/repeater-espnow` są bez zmian.
 
 ---

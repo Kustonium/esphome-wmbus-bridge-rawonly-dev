@@ -30,6 +30,7 @@ button:
     name: "Restart"
 ```
 
+- **Two or more boards on one broker:** the examples now have `discovery_unique_id_generator: mac` under `mqtt:`. Without it, Home Assistant tells the entities it gets over MQTT apart by their name only, so the second board's **Restart**, **Uptime** or **WiFi RSSI** never shows up (seen on 2026-12-25 with two boards). In your own file, add that line under `mqtt:` on every board. Entities that a board already has may then appear once more under a new ID; delete the old, unavailable ones.
 - The repeater nodes in `examples/repeater-espnow` are unchanged.
 
 ---
