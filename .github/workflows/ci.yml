@@ -151,6 +151,18 @@ jobs:
             -o build/test_sx1262_reset
           ./build/test_sx1262_reset
 
+      # The same for the SX1276.
+      - name: Test SX1276 recovery after a chip reset
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Wno-unused-parameter \
+            -Itests/host/radio_stubs -Itests/host -Icomponents/wmbus_radio \
+            tests/host/test_sx1276_reset.cpp \
+            components/wmbus_radio/transceiver_sx1276.cpp \
+            components/wmbus_radio/transceiver.cpp \
+            components/wmbus_radio/decode3of6.cpp \
+            -o build/test_sx1276_reset
+          ./build/test_sx1276_reset
+
       - name: Test how fast the SX1262 listens again after a frame
         run: |
           g++ -std=c++17 -Wall -Wextra -Wno-unused-parameter \
