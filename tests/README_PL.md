@@ -40,14 +40,15 @@ skanie każdy rejestr wraca do swojej wartości, we wszystkich trybach nasłuchu
 Gubi też zapisy rejestrów przy powrocie, raz i trzy razy z rzędu, i sprawdza, czy
 radio i tak kończy na swoich ustawieniach.
 
-## Reset układu radiowego (CC1101, SX1262)
+## Reset układu radiowego (CC1101, SX1262, SX1276)
 
 `tests/host/test_cc1101_reset.cpp` w trakcie pracy sterownika przywraca
 symulowanemu CC1101 wartości fabryczne, podczas odbioru i podczas skanu, i
 sprawdza, czy następne włączenie odbiornika przywraca każdy rejestr, także gdy
 zapis się zgubi. Sprawny układ nie może być ustawiany od nowa.
 `tests/host/test_sx1262_reset.cpp` sprawdza to samo na symulowanym SX1262, bez
-gubienia zapisów.
+gubienia zapisów. `tests/host/test_sx1276_reset.cpp` robi to na symulowanym SX1276
+i dodatkowo resetuje układ ponownie na każdym kroku ustawiania.
 
 ## Symulator naprawy 3 z 6 dla T1
 
