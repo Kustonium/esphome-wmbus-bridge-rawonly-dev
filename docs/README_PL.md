@@ -21,6 +21,7 @@ Wystarczą te trzy dokumenty, czytane w tej kolejności:
 - [Tor RX](RX_PIPELINE_PL.md): co dzieje się z ramką od radia do MQTT.
 - [Bufor MQTT, QoS i znacznik czasu](BUFFER_QOS_TIMESTAMP_PL.md).
 - [Automatyzacja `on_frame`](ON_FRAME_PL.md): własny kod dla każdej odebranej ramki.
+- [Klocki](BUILDING_BLOCKS_PL.md): sam odbiornik albo część kodu we własnym projekcie.
 - [Pomiary](BENCHMARKS_PL.md): płytki porównane na prawdziwych licznikach.
 
 ## Historia zmian

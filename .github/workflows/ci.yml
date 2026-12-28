@@ -238,6 +238,10 @@ jobs:
           # so the only proof that no MQTT call site bypasses mqtt_access.h.
           - name: repeater, no mqtt (SX1276 / esp32)
             config: tests/ci/repeater_ci.yaml
+          # The receiver alone, the starting point docs/BUILDING_BLOCKS.md gives to
+          # other projects.
+          - name: receiver only, no mqtt (SX1262 XIAO / esp32-s3)
+            config: examples/receiver-only/receiver_only_xiao_s3.yaml
           # The ESP-NOW repeater example: both halves. They pull in a header and a
           # package from their own folder, copied next to the flattened config below.
           - name: repeater example, node (SX1262 Heltec V4 / esp32-s3)

@@ -1,0 +1,69 @@
+# EN: Receiver only: XIAO ESP32-S3 + Wio-SX1262, no Wi-Fi, no MQTT, no Home Assistant.
+#     Every correct frame is printed in the USB log. Replace the lambda in on_frame
+#     with your own code. See docs/BUILDING_BLOCKS.md.
+#     Want meters in Home Assistant? This is not the file for it: take one from
+#     examples/SX1262, SX1276, CC1101 or LR1121.
+#     There is no Wi-Fi, so the board is updated over USB only.
+# PL: Sam odbiornik: XIAO ESP32-S3 + Wio-SX1262, bez Wi-Fi, MQTT i Home Assistanta.
+#     Kazda poprawna ramka trafia do logu USB. Lambde w on_frame zamien na wlasny
+#     kod. Patrz docs/BUILDING_BLOCKS_PL.md.
+#     Chcesz miec liczniki w Home Assistant? To nie ten plik: wez ktorys z
+#     examples/SX1262, SX1276, CC1101 albo LR1121.
+#     Nie ma Wi-Fi, wiec plytke aktualizuje sie tylko przez USB.
+
+esphome:
+  name: wmbus-receiver-only
+  min_version: 2026.1.3
+
+esp32:
+  variant: esp32s3
+  flash_size: 8MB
+  cpu_frequency: 160MHz
+  framework:
+    type: esp-idf
+
+external_components:
+  - source: github://Kustonium/esphome-wmbus-bridge-rawonly@main
+    components: [wmbus_radio]
+    refresh: 0s
+
+logger:
+  level: info
+  # EN: the default 512 bytes would cut the longest frames printed below.
+  # PL: domyslne 512 bajtow ucieloby najdluzsze ramki wypisywane nizej.
+  tx_buffer_size: 1024
+
+# EN: these pins belong to this board only; for another one copy spi: and the
+#     radio options from its example.
+# PL: te piny sa tylko dla tej plytki; dla innej skopiuj spi: i opcje radia z jej
+#     przykladu.
+spi:
+  clk_pin: GPIO7
+  miso_pin: GPIO8
+  mosi_pin: GPIO9
+
+wmbus_radio:
+  radio_type: SX1262
+  cs_pin: GPIO41
+  reset_pin: GPIO42
+  busy_pin: GPIO40
+  irq_pin:
+    number: GPIO39
+    mode: input
+  # EN: required on this board: connects the antenna.
+  # PL: na tej plytce konieczne: podlacza antene.
+  rf_sw_pin: GPIO38
+  has_tcxo: true
+  listen_mode: t1
+
+  # EN: no MQTT; frames leave only through on_frame.
+  # PL: bez MQTT; ramki wychodza tylko przez on_frame.
+  repeater: true
+  on_frame:
+    - then:
+        - lambda: |-
+            uint32_t id = 0;
+            frame->try_get_meter_id_raw(id);
+            ESP_LOGI("receiver", "id:%08X mode:%s rssi:%d dBm hex:%s", (unsigned) id,
+                     wmbus_radio::link_mode_name(frame->link_mode()), (int) frame->rssi(),
+                     frame->as_hex().c_str());

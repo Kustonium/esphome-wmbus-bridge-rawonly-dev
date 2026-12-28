@@ -255,6 +255,7 @@ Zacznij tutaj:
 - [`docs/CONFIG_REFERENCE_MINIMAL_PL.md`](docs/CONFIG_REFERENCE_MINIMAL_PL.md)
 - [`docs/RADIO_OPTIONS_MINIMAL_PL.md`](docs/RADIO_OPTIONS_MINIMAL_PL.md)
 - [`docs/ON_FRAME_PL.md`](docs/ON_FRAME_PL.md)
+- [`docs/BUILDING_BLOCKS_PL.md`](docs/BUILDING_BLOCKS_PL.md) - sam odbiornik we własnym projekcie
 - [`docs/TROUBLESHOOTING_PL.md`](docs/TROUBLESHOOTING_PL.md)
 - [`docs/DIAGNOSTIC_PL.md`](docs/DIAGNOSTIC_PL.md)
 - [`examples/README_PL.md`](examples/README_PL.md)

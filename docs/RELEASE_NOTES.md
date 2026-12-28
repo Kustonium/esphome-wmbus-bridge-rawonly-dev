@@ -2,6 +2,15 @@
 
 [Polska wersja](RELEASE_NOTES_PL.md)
 
+## Documentation: the receiver as a building block for your own project
+
+- New page **[Building blocks](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/BUILDING_BLOCKS.md)**: how to use only the receiver, or a single part of the code, in a project of your own, and which files belong together.
+- New example **[`receiver_only_xiao_s3.yaml`](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/examples/receiver-only/receiver_only_xiao_s3.yaml)**: the receiver alone, without Wi-Fi and MQTT; every correct frame is printed in the USB log.
+- **[`on_frame` automation](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/ON_FRAME.md)** corrected: the example that filters by meter ID never matched, because it compared a decimal number with a `0x` one. If you copied it, use `try_get_meter_id_raw()`. The descriptions of `as_hex()`, `link_mode()` and `format()` now say what the code returns.
+- The firmware code has not changed.
+
+---
+
 ## LR1121: comes back by itself after a reset of the radio chip
 
 - **If the LR1121 loses its settings while the board is running, for example after a short dip of its supply, the board now sets it up again by itself**, at the latest 5 seconds later. Until now the chip stayed in standby, because nothing switched on its clock (TCXO) again, and not one frame came in until the board was restarted. Wi-Fi, MQTT and the log looked normal.
