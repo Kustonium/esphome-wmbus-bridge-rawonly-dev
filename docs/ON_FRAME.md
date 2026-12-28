@@ -4,7 +4,7 @@
 
 `on_frame` is an optional ESPHome automation trigger that fires every time the radio
 receives a valid, CRC-correct wMBus frame. It gives you direct access to the raw frame
-bytes inside a `lambda:` block before (or instead of) the built-in MQTT publish.
+bytes inside a `lambda:` block, after the built-in MQTT publish or, with `repeater: true`, instead of it.
 
 ## When to use
 
@@ -14,6 +14,8 @@ firmware, or logging specific fields locally.
 
 For most setups the built-in `topic_name` / `telegram_topic` forwarding is enough and
 `on_frame` is not needed.
+
+Using the receiver in a project of your own, without MQTT? See [building blocks](BUILDING_BLOCKS.md).
 
 ## Basic syntax
 
@@ -34,13 +36,14 @@ Inside the `lambda:` block the variable `frame` is a pointer to the received fra
 
 | Method | Return type | Description |
 |---|---|---|
-| `frame->as_hex()` | `std::string` | Full frame as uppercase hex string — ready to publish to MQTT or pass to wmbusmeters |
+| `frame->as_hex()` | `std::string` | Full frame as lowercase hex string — ready to publish to MQTT or pass to wmbusmeters |
 | `frame->as_raw()` | `std::vector<uint8_t>` | Raw frame bytes |
 | `frame->as_rtlwmbus()` | `std::string` | Frame in rtl-wmbus text format |
 | `frame->rssi()` | `int8_t` | RSSI in dBm at the time the frame was received |
-| `frame->link_mode()` | `LinkMode` | `LISTEN_MODE_T1`, `LISTEN_MODE_C1`, `LISTEN_MODE_S1` |
-| `frame->format()` | `std::string` | Frame format string, e.g. `"T1 A"` |
-| `frame->try_get_meter_id(uint32_t &id)` | `bool` | Extract meter ID from the frame; returns `false` if extraction fails |
+| `frame->link_mode()` | `LinkMode` | `LinkMode::T1`, `LinkMode::C1`, `LinkMode::S1`; `link_mode_name()` turns it into text |
+| `frame->format()` | `std::string` | Frame format: `"A"` or `"B"` |
+| `frame->try_get_meter_id(uint32_t &id)` | `bool` | Meter ID as a **decimal** number: meter 12345678 gives `12345678`. Returns `false` if the ID contains letters |
+| `frame->try_get_meter_id_raw(uint32_t &id)` | `bool` | Meter ID as printed in the log, to compare with a `0x` number: meter 12345678 gives `0x12345678`. Works for every meter |
 | `frame->mark_as_handled()` | `void` | Count the frame as handled (the log says "handled by N handlers"); does **not** stop the MQTT publish |
 
 ## mark_as_handled
@@ -75,14 +78,17 @@ on_frame:
   - then:
       - lambda: |-
           uint32_t id = 0;
-          if (!frame->try_get_meter_id(id)) return;
+          if (!frame->try_get_meter_id_raw(id)) return;
           if (id != 0x12345678) return;
           ESP_LOGI("on_frame", "target meter: %s  RSSI: %d", frame->as_hex().c_str(), (int)frame->rssi());
 ```
 
+The number after `0x` is the meter ID exactly as the log prints it.
+
 ## Sending over TCP socket (socket_transmitter)
 
-If the `socket_transmitter` component is loaded, you can use the
+`socket_transmitter` is a separate component; this repository does not contain it. If you add it to
+`external_components` yourself, you can use the
 `wmbus_radio.send_frame_with_socket` action:
 
 ```yaml

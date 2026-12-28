@@ -21,6 +21,7 @@ These three documents are enough, read in this order:
 - [RX pipeline](RX_PIPELINE.md): what happens to a frame between the radio and MQTT.
 - [MQTT buffer, QoS and timestamp](BUFFER_QOS_TIMESTAMP.md).
 - [`on_frame` automation](ON_FRAME.md): your own code for every received frame.
+- [Building blocks](BUILDING_BLOCKS.md): use only the receiver, or a part of the code, in a project of your own.
 - [Benchmarks](BENCHMARKS.md): boards compared on real meters.
 
 ## Release notes

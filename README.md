@@ -256,6 +256,7 @@ Start here:
 - [`docs/CONFIG_REFERENCE_MINIMAL.md`](docs/CONFIG_REFERENCE_MINIMAL.md)
 - [`docs/RADIO_OPTIONS_MINIMAL.md`](docs/RADIO_OPTIONS_MINIMAL.md)
 - [`docs/ON_FRAME.md`](docs/ON_FRAME.md)
+- [`docs/BUILDING_BLOCKS.md`](docs/BUILDING_BLOCKS.md) - use only the receiver in a project of your own
 - [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md)
 - [`docs/DIAGNOSTIC.md`](docs/DIAGNOSTIC.md)
 - [`examples/README.md`](examples/README.md)

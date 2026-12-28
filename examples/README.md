@@ -6,6 +6,8 @@ Public examples are provided for SX1262, SX1276 and CC1101 boards.
 
 [repeater-espnow/](repeater-espnow/README.md): a receiver next to the meters without the home network, forwarding over ESP-NOW to a bridge board that publishes to MQTT. Node files for every example board.
 
+[receiver-only/](receiver-only/receiver_only_xiao_s3.yaml): the receiver alone, without Wi-Fi and MQTT, as a start for a project of your own. See [building blocks](../docs/BUILDING_BLOCKS.md).
+
 CC1101 support is available, but still experimental. It requires explicit YAML opt-in and proper GDO0/GDO2 wiring. This example is provided for advanced/testing use, not as the recommended user path.
 
 ## Topic model

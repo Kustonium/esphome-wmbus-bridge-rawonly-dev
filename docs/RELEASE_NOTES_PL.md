@@ -2,6 +2,15 @@
 
 [English version](RELEASE_NOTES.md)
 
+## Dokumentacja: odbiornik jako klocek do własnego projektu
+
+- Nowa strona **[Klocki](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/BUILDING_BLOCKS_PL.md)**: jak użyć samego odbiornika albo jednej części kodu we własnym projekcie i które pliki należą do siebie.
+- Nowy przykład **[`receiver_only_xiao_s3.yaml`](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/examples/receiver-only/receiver_only_xiao_s3.yaml)**: sam odbiornik, bez Wi-Fi i MQTT; każda poprawna ramka trafia do logu USB.
+- Poprawiona strona **[automatyzacja `on_frame`](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/ON_FRAME_PL.md)**: przykład filtrowania po numerze licznika nigdy nie działał, bo porównywał liczbę dziesiętną z zapisem `0x`. Jeśli go skopiowałeś, użyj `try_get_meter_id_raw()`. Opisy `as_hex()`, `link_mode()` i `format()` mówią teraz to, co naprawdę zwraca kod.
+- Kod firmware się nie zmienił.
+
+---
+
 ## LR1121: sam wraca po resecie układu radiowego
 
 - **Jeśli LR1121 straci ustawienia w trakcie pracy, na przykład po krótkim spadku zasilania, płytka sama ustawi go od nowa**, najpóźniej po 5 sekundach. Dotąd układ zostawał w stanie czuwania, bo nikt nie włączał ponownie jego zegara (TCXO), i do restartu płytki nie przychodziła ani jedna ramka. Wi-Fi, MQTT i log wyglądały normalnie.
