@@ -48,11 +48,14 @@ udostępniane na licencji GPL-3.0-or-later.
 Contributors / Kontrybutorzy
 ============================
 
-EN: Code contributed by people outside the project, credited in the commit
-history and in docs/ATTRIBUTION.md:
-PL: Kod wniesiony przez osoby spoza projektu, podpisany w historii commitów
-i w docs/ATTRIBUTION_PL.md:
+EN: Code and board configurations contributed by people outside the project;
+details in docs/ATTRIBUTION.md:
+PL: Kod i konfiguracje płytek wniesione przez osoby spoza projektu; szczegóły
+w docs/ATTRIBUTION_PL.md:
 
+- @jagub2 - listen_mode, PR #5, release 1.0.1
+- @seb79 - Heltec WiFi LoRa 32 V3 configuration, issue #7, release 1.1.1
+- @kzajac83 - MQTT outage buffer, QoS and buffer_priority, PR #24, release 1.22
 - Alexander Streit (@probutus) - set_forward_meters(), PR #40, release 1.37
 - @hackbaellchen - SX1262 stream-capture length for listen_mode c1/both,
   issue #45, release 1.38

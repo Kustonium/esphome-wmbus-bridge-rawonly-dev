@@ -18,11 +18,15 @@ modes, and an ESP-NOW repeater example.
 
 ## Contributors
 
-Code contributed by people outside the project. Each is the author of the
-commit in the history and credited in the release notes.
+Code and board configurations contributed by people outside the project. Some of
+the work was published in a combined release commit, so the commit history does
+not always show the author. This list does.
 
 | Who | Contribution | Where |
 |---|---|---|
+| [@jagub2](https://github.com/jagub2) | `listen_mode`: receive only T1, only C1, or both (first version, SX1262 and SX1276) | [PR #5](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/pull/5), release 1.0.1 |
+| [@seb79](https://github.com/seb79) | tested pins and settings for the Heltec WiFi LoRa 32 V3, the start of its example | [issue #7](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/issues/7), release 1.1.1 |
+| [@kzajac83](https://github.com/kzajac83) | MQTT buffer for a broker outage (`mqtt_buffer_size`), QoS per topic, `buffer_priority`, and more than three hours of tests on a board | [PR #24](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/pull/24), release 1.22 |
 | Alexander Streit ([@probutus](https://github.com/probutus)) | `set_forward_meters()`: replace the forward list at runtime from your own lambda | [PR #40](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/pull/40), release 1.37 |
 | [@hackbaellchen](https://github.com/hackbaellchen) | SX1262: stream capture cut at the frame length in `listen_mode` `c1`/`both`, with a host test | [issue #45](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/issues/45), release 1.38 |
 
