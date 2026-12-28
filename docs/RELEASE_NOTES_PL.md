@@ -2,6 +2,12 @@
 
 [English version](RELEASE_NOTES.md)
 
+## Współautorzy: uzupełnione brakujące wpisy
+
+- Na liście współautorów brakowało trzech osób, których praca jest w tym projekcie. Teraz już są: **[@jagub2](https://github.com/jagub2)** (`listen_mode`, [PR #5](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/pull/5)), **[@seb79](https://github.com/seb79)** (konfiguracja płytki Heltec V3, [zgłoszenie #7](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/issues/7)) i **[@kzajac83](https://github.com/kzajac83)** (bufor MQTT, QoS i `buffer_priority`, [PR #24](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/pull/24)). Dziękuję i przepraszam za opóźnienie. Pełna lista: **[atrybucja i licencja](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/ATTRIBUTION_PL.md)**.
+
+---
+
 ## Dokumentacja: odbiornik jako klocek do własnego projektu
 
 - Nowa strona **[Klocki](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/BUILDING_BLOCKS_PL.md)**: jak użyć samego odbiornika albo jednej części kodu we własnym projekcie i które pliki należą do siebie.
@@ -459,9 +465,10 @@ Bez zmian w kodzie.
 
 ## Nowość: bufor MQTT z QoS i sterowaniem pojemnością
 
+- **Pomysł i implementacja to praca [@kzajac83](https://github.com/kzajac83)** ([PR #24](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/pull/24)).
 - **Nowa opcja `mqtt_buffer_size` (domyślnie `0`, wyłączona).** Gdy broker znika, zdekodowane wiadomości czekają w RAM i idą przy ponownym połączeniu, zamiast przepaść. Razem z nią sterowanie QoS i priorytetem per licznik, plus regulacja pojemności i wybór QoS w czasie pracy.
 - **Używać `auto`, nie sztywnej liczby — i nie tylko ze względu na rozmiar.** Przy `auto` sufit śledzi wolny heap, więc dojście do niego pokrywa się z prawdziwym brakiem pamięci i broni logika priorytetu. Przy sztywnej pojemności większej, niż heap udźwignie, bufor nigdy nie czuje się pełny, eksmisja nigdy się nie włącza, a jedyną obroną zostaje zawór RAM-owy, który o `buffer_priority` nie wie nic. `auto` zamienia więc stratę ślepą na wybraną.
-- **Zweryfikowane na sprzęcie przez kogoś innego niż autor**, na obu ścieżkach pamięci — PSRAM i heap wewnętrzny — przez ponad trzy godziny wymuszonych awarii brokera: bez watchdoga, bez restartu, bez przepełnienia RX FIFO, z dokładnym rachunkiem w każdym przebiegu i bez utraty czegokolwiek, co weszło do bufora.
+- **Zweryfikowane na sprzęcie przez [@kzajac83](https://github.com/kzajac83)**, na obu ścieżkach pamięci — PSRAM i heap wewnętrzny — przez ponad trzy godziny wymuszonych awarii brokera: bez watchdoga, bez restartu, bez przepełnienia RX FIFO, z dokładnym rachunkiem w każdym przebiegu i bez utraty czegokolwiek, co weszło do bufora.
 - **Zachowanie znane, nie usterka:** na płytce bez PSRAM największy wolny blok heapu nie wraca w pełni po opróżnieniu bufora, choć całkowity wolny heap wraca. Zaobserwowane poziomy trzymały się mniej więcej dwukrotności progu fragmentacji przez dwa cykle, więc zawór odmawiał zawsze na podstawie całkowitego wolnego heapu, nigdy fragmentacji. Warte obserwacji na płytkach z mniejszym heapem startowym.
 - Domyślnie wyłączone, więc nic się nie zmienia, dopóki tego nie włączysz.
 

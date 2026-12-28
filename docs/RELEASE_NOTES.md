@@ -2,6 +2,12 @@
 
 [Polska wersja](RELEASE_NOTES_PL.md)
 
+## Contributors: missing credits added
+
+- Three people whose work is in this project were missing from the list of contributors. They are there now: **[@jagub2](https://github.com/jagub2)** (`listen_mode`, [PR #5](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/pull/5)), **[@seb79](https://github.com/seb79)** (configuration for the Heltec V3, [issue #7](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/issues/7)) and **[@kzajac83](https://github.com/kzajac83)** (MQTT buffer, QoS and `buffer_priority`, [PR #24](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/pull/24)). Thank you, and sorry for the delay. Full list: **[attribution and license](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/ATTRIBUTION.md#contributors)**.
+
+---
+
 ## Documentation: the receiver as a building block for your own project
 
 - New page **[Building blocks](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/blob/main/docs/BUILDING_BLOCKS.md)**: how to use only the receiver, or a single part of the code, in a project of your own, and which files belong together.
@@ -459,9 +465,10 @@ No code change.
 
 ## Feature: MQTT store-and-forward outbox with QoS and buffer controls
 
+- **The idea and the implementation are the work of [@kzajac83](https://github.com/kzajac83)** ([PR #24](https://github.com/Kustonium/esphome-wmbus-bridge-rawonly/pull/24)).
 - **New option `mqtt_buffer_size` (default `0`, off).** When the broker goes away, decoded messages are held in RAM and published on reconnect instead of being dropped. Companion controls for QoS and per-meter priority ship with it, plus a runtime capacity number and a QoS select.
 - **Use `auto` rather than a fixed number, and not only for sizing.** With `auto` the ceiling tracks free heap, so reaching it coincides with real memory pressure and the priority eviction logic is what defends the node. With a fixed capacity larger than the heap can back, the buffer never considers itself full, eviction never runs, and the only defence left is the RAM valve - which knows nothing about `buffer_priority`. `auto` therefore turns blind loss into chosen loss.
-- **Verified on hardware by someone other than the author**, across both memory paths - PSRAM and internal heap - over more than three hours of induced broker outages: no watchdog, no reboot, no RX FIFO overflow, exact accounting in every run, and nothing that entered the buffer was lost.
+- **Verified on hardware by [@kzajac83](https://github.com/kzajac83)**, across both memory paths - PSRAM and internal heap - over more than three hours of induced broker outages: no watchdog, no reboot, no RX FIFO overflow, exact accounting in every run, and nothing that entered the buffer was lost.
 - **Known behaviour, not a defect:** on a board without PSRAM the largest free heap block does not fully recover after a drain, although total free heap does. Observed floors stayed at roughly twice the fragmentation threshold across two outage cycles, so the valve refused on total free heap every time and never on fragmentation. Worth watching on boards with a smaller starting heap.
 - Off by default, so this changes nothing until you ask for it.
 
