@@ -1,7 +1,10 @@
 name: CI
 
 on:
+  # Only main: a branch is tested by its pull request. Without this filter every
+  # pull request compiled all boards twice, once for the push and once for the PR.
   push:
+    branches: [main]
   pull_request:
   # `pip install esphome` in firmware-build is deliberately unpinned, so this
   # workflow doubles as an upstream-compatibility check. Without a schedule it
@@ -13,6 +16,42 @@ on:
   workflow_dispatch: {}
 
 jobs:
+  # Compiling every board takes minutes and says nothing about a change in the
+  # text, so firmware-build is skipped when only documentation changed. The host
+  # tests always run: they also compare the tables in docs/ with the schema.
+  changes:
+    name: what changed
+    runs-on: ubuntu-latest
+    outputs:
+      firmware: ${{ steps.filter.outputs.firmware }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Is there anything besides documentation?
+        id: filter
+        env:
+          EVENT: ${{ github.event_name }}
+          # Pull request: what its merge adds to the base branch. Push: the
+          # state of the branch before it.
+          BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event.before }}
+        run: |
+          firmware=true
+          # Nightly and manual runs always compile. So does any case where the
+          # list of changed files cannot be read: when in doubt, build.
+          if [ "$EVENT" = push ] || [ "$EVENT" = pull_request ]; then
+            if files=$(git diff --name-only --no-renames "$BASE" HEAD) && [ -n "$files" ]; then
+              echo "$files"
+              if ! grep -qvE '^docs/|\.md$|^NOTICE$|^LICENSE$' <<< "$files"; then
+                firmware=false
+              fi
+            fi
+          fi
+          echo "firmware=$firmware" >> "$GITHUB_OUTPUT"
+          echo "Compile the boards: $firmware" >> "$GITHUB_STEP_SUMMARY"
+
   host-tests:
     # `ubuntu-latest` migrates to Ubuntu 26.04 between 2026-10-19 and 2026-11-19
     # (actions/runner-images#14748). This job is the only one whose result the
@@ -190,6 +229,9 @@ jobs:
     # Compile the real ESPHome firmware against THIS checkout for every
     # board/chip/core-count variant, so a change that builds on the host but
     # breaks a target (or a specific core count) is caught here.
+    needs: changes
+    # Not "== 'true'": if the job above fails, the boards are compiled.
+    if: ${{ !cancelled() && needs.changes.outputs.firmware != 'false' }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
